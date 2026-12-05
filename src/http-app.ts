@@ -18,6 +18,7 @@ import rateLimit from "express-rate-limit";
 import { registerTools } from "./tools/register-tools.js";
 import { createApiRouter } from "./routes/api-routes.js";
 import { configureAuth } from "./middleware/oauth.js";
+import { apiCacheSeconds, publicApiCache } from "./middleware/cache.js";
 
 // ---------------------------------------------------------------------------
 // Resolve the package version (single source of truth = package.json).
@@ -121,6 +122,12 @@ export function createApp({ port }: CreateAppOptions): RosaApp {
   if (authMiddleware) {
     app.use("/api", authMiddleware);
     app.use("/mcp", authMiddleware);
+  }
+
+  // Public instance only: let a CDN serve repeated REST GETs (public data).
+  // Never with auth — a shared cache must not serve credentialed responses.
+  if (!authMiddleware) {
+    app.use("/api", publicApiCache(apiCacheSeconds()));
   }
 
   // REST API endpoints

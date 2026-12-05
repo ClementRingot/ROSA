@@ -393,7 +393,8 @@ on Vercel; npm, Docker, the binaries and BTP still start `dist/index.js`.
 | --- | --- | --- |
 | **Data cache** (in memory, 24h) | Lives as long as a function instance. A cold start re-downloads the dataset (2–5 MB) from GitHub, so the first request after a cold start is slower. Fluid compute reuses warm instances, which limits it. | Nothing required. |
 | **PCE version discovery** | Uses the unauthenticated GitHub API (60 requests/hour per IP). If exceeded, ROSA falls back to its built-in version list. | Nothing required; `sap_list_versions` may lag behind a brand-new PCE release. |
-| **Rate limiting** (`MCP_RATE_LIMIT`, `API_RATE_LIMIT`) | In-memory, so counted **per instance**, not globally. | Use [Vercel Firewall rate limiting](https://vercel.com/docs/vercel-firewall/vercel-waf/rate-limiting) for a real global limit. |
+| **Rate limiting** (`MCP_RATE_LIMIT`, `API_RATE_LIMIT`) | In-memory, so counted **per instance**, not globally. | Add a Vercel Firewall rule (Firewall → Configure → New Rule: path starts with `/mcp` or `/api`, action *Rate Limit*, key IP, e.g. 120 requests / 60 s). |
+| **Usage quotas** | Vercel's CDN caches public `/api/*` GETs for `API_CACHE_SECONDS` (1 h), so repeated REST calls (the agent skill) don't invoke the function. MCP calls are POSTs and are never cached. | Watch your team's **Usage** tab after announcing an instance. |
 | **XSUAA** | Not available (no `VCAP_SERVICES` outside Cloud Foundry). | Use OIDC or API keys. |
 | **Deployment Protection** | Vercel teams protect `*.vercel.app` URLs with *Vercel Authentication* by default: MCP clients and `curl` get a Vercel login page instead of ROSA. | For a public instance, add a custom domain (not protected by the default setting) or turn off *Vercel Authentication* in Settings → Deployment Protection. For a private one, keep it and use OIDC or API keys rather than Vercel's login. |
 | **Node.js version** | Vercel takes the version from `engines.node` in `package.json` (it overrides Project Settings). `^22 \|\| ^24` resolves to Node.js 24, the newest major every runtime dependency supports. | Change `engines.node` to move to another major. |
@@ -442,6 +443,7 @@ and `--port <n>` (⇔ `PORT`).
 | --- | --- | --- |
 | `MCP_RATE_LIMIT` | `600` | `/mcp` requests per minute |
 | `API_RATE_LIMIT` | `600` | `/api/*` requests per minute |
+| `API_CACHE_SECONDS` | `3600` | Public mode only: successful `/api/*` GET responses carry `Cache-Control: s-maxage=<n>` so a CDN (Vercel, a reverse proxy) can serve repeats without calling ROSA. `0` disables it. Never set when auth (OIDC / XSUAA) is enabled. |
 
 OAuth endpoints are fixed at 20 req/min by `@arc-mcp/xsuaa-auth`.
 
