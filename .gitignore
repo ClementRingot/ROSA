@@ -6,3 +6,6 @@ bin/
 .claude/
 .github/skills
 .vercel
+# Generated at deploy time (see deploy/btp-npm/README.md): a committed copy
+# would lag one release behind the version pin.
+deploy/btp-npm/package-lock.json
