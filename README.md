@@ -27,14 +27,24 @@ business logic — no feature gap between them:
 
 ## Quick start
 
-> **The previously hosted public instance (on Railway) has been retired** — it
-> was too costly to keep running. There is **no default public URL** anymore.
-> Everything else still works: run ROSA via `npx`, a native executable, Docker,
-> any Node host, or SAP BTP — see the deployment options below.
+A **free public instance** runs at **[`https://rosa.abaper.app`](https://rosa.abaper.app/health)**
+(read-only, no sign-up, hosted on Vercel). The quickest path is to point your MCP
+client at it — Claude Code `.mcp.json`, Claude Desktop `claude_desktop_config.json`,
+or Cursor `~/.cursor/mcp.json`:
 
-The quickest path is **npx** — no install, runs in stdio mode (what MCP clients
-expect). Add this to your client config (Claude Code `.mcp.json`, Claude Desktop
-`claude_desktop_config.json`, or Cursor `~/.cursor/mcp.json`):
+```json
+{
+  "mcpServers": {
+    "rosa": {
+      "type": "url",
+      "url": "https://rosa.abaper.app/mcp"
+    }
+  }
+}
+```
+
+Prefer to run it locally? **npx** needs no install and runs in stdio mode (what
+MCP clients expect):
 
 ```json
 {
@@ -47,36 +57,23 @@ expect). Add this to your client config (Claude Code `.mcp.json`, Claude Desktop
 }
 ```
 
-Already running ROSA somewhere (self-hosted / your own server)? Point your client
-at its URL instead:
-
-```json
-{
-  "mcpServers": {
-    "rosa": {
-      "type": "url",
-      "url": "https://<your-instance>/mcp"
-    }
-  }
-}
-```
+Running your own instance (self-hosted, BTP, your own Vercel project…)? Use its
+URL instead: `https://<your-instance>/mcp`.
 
 ### REST API
 
-All endpoints are `GET`, return JSON, and support CORS (replace `<your-instance>`
-with your own host):
+All endpoints are `GET`, return JSON, and support CORS:
 
 ```bash
-curl "https://<your-instance>/api/search?query=purchase+order"
-curl "https://<your-instance>/api/object?object_type=TABL&object_name=MARA"
-curl "https://<your-instance>/api/compliance?object_names=MARA,BSEG,I_PRODUCT"
+curl "https://rosa.abaper.app/api/search?query=purchase+order"
+curl "https://rosa.abaper.app/api/object?object_type=TABL&object_name=MARA"
+curl "https://rosa.abaper.app/api/compliance?object_names=MARA,BSEG,I_PRODUCT"
 ```
 
-For LLM-skill usage, the full API reference is available as a skill you point at
-your instance:
+For LLM-skill usage, the full API reference is available as a skill:
 
-- [`skills/rosa-global/SKILL.md`](./skills/rosa-global/SKILL.md) — copy it and replace the `{{ROSA_BASE_URL}}` placeholder with your instance URL.
-- [`skills/sap-released-objects/SKILL.md`](./skills/sap-released-objects/SKILL.md) — **obsolete** (was wired to the retired hosted instance); kept for reference only.
+- [`skills/sap-released-objects/SKILL.md`](./skills/sap-released-objects/SKILL.md) — ready to use, wired to the public instance `https://rosa.abaper.app`.
+- [`skills/rosa-global/SKILL.md`](./skills/rosa-global/SKILL.md) — template for your own instance: replace the `{{ROSA_BASE_URL}}` placeholder with its URL.
 
 ---
 

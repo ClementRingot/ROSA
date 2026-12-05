@@ -360,8 +360,8 @@ Add `OAUTH_ISSUER` + `OAUTH_AUDIENCE` to switch any of them to OIDC — no rebui
 Resource footprint is small: ~100–150 MB RAM, minimal CPU, no disk at runtime
 (all data fetched from GitHub and cached 24h).
 
-For a fully hosted, zero-setup option, point your client at an existing public
-instance's `/mcp` URL (public, read-only).
+For a fully hosted, zero-setup option, point your client at the public instance:
+`https://rosa.abaper.app/mcp` (read-only, hosted on Vercel).
 
 ---
 
