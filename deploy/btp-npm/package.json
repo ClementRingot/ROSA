@@ -7,7 +7,7 @@
     "node": ">=22"
   },
   "dependencies": {
-    "@rosa-mcp/server": "1.14.2"
+    "@rosa-mcp/server": "1.15.0"
   },
   "scripts": {
     "start": "rosa --http"
