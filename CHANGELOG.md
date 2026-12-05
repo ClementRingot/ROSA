@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.16.0
+
+### Minor Changes
+
+- 3023488: Better search with SAP abbreviations. A one-word query now finds the objects that carry the word only in abbreviated form: "purchasing" finds 1,194 of the 1,197 level A names that hold PURG/PUR (it found none before), and "currency" finds names that end in CURR. Full-word names still rank above abbreviation-only ones. Matches inside a longer word are ignored through a new `abbreviation_confounders` list in the dictionary (EXT inside TEXT, CAL inside FISCAL, DEL inside DELETED…): "internal" no longer returns 1,800 unrelated names. The dictionary itself was checked against every released name: about 40 abbreviations that never occur in SAP names were removed (INT, MOD and SPL caused noise), and about 40 forms SAP actually uses were added (SLS, CRCY, AMT, CHARC, CLFN, PURG, SETTLMT, SCHEDG, INSP, PAYT, QLTY, PRODN, ACTY, RQMT…), as well as compounds such as SLSORD, PURREQN, SUPLRINV, BILLGDOC, JRNLENTR and WRKCTR.
+
+### Patch Changes
+
+- 1c8a63e: Clearer object details. The `source` field no longer reads "Released APIs (Tier 1)" for objects that are not released: it names the SAP file instead (`SAP Cloudification Repository (object release info)` or `(Classic API classifications)`). The "not found" message now depends on the system type: for `btp` it says BTP ABAP Environment has no S/4HANA application objects and points to `public_cloud`; for `private_cloud` / `on_premise` queried at level A it says Classic APIs were not checked. The `system_type` descriptions no longer claim `public_cloud` and `btp` hold Level A objects only.
+- b28cd5c: On `private_cloud` and `on_premise`, an object is now classified by where it is listed: a Classic API is Level B, and an object listed nowhere is Level C. `sap_get_object_details` always looks in the Classic API list before giving up, whatever `clean_core_level` was asked (BAPI_PO_CREATE1 queried at level A used to come back "not found"; it now comes back as Level B). The not-found message says Level C instead of "Level C or Level D", since Level D (noAPI) objects are listed in the release file. `sap_check_clean_core_compliance` gives unlisted objects `cleanCoreLevel: "C"` on these systems. Public cloud and BTP are unchanged: there, an unlisted object is simply not available for ABAP Cloud.
+
 ## 1.15.0
 
 ### Minor Changes
