@@ -113,7 +113,7 @@ GET /api/object?object_type=TABL&object_name=MARA
     "applicationComponent": "LO-MD-MM",
     "softwareComponent": "S4CORE",
     "typeDescription": "Database Table / Structure",
-    "source": "Released APIs (Tier 1)",
+    "source": "SAP Cloudification Repository (object release info)",
     "successor": {
       "classification": "successor available",
       "objects": [
@@ -133,7 +133,7 @@ GET /api/object?object_type=TABL&object_name=MARA
 ```json
 {
   "found": false,
-  "message": "Object TABL ZTEST was NOT found in the Cloudification Repository..."
+  "message": "TABL ZTEST is not listed in the Cloudification Repository for S/4HANA Cloud Public Edition: it is not released for ABAP Cloud development..."
 }
 ```
 

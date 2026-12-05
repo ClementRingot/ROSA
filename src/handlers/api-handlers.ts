@@ -351,6 +351,63 @@ export async function handleSearchObjects(params: {
 }
 
 // ---------------------------------------------------------------------------
+// Wording shared by MCP tools and REST
+// ---------------------------------------------------------------------------
+
+/**
+ * Name the SAP file an object came from. Deliberately says nothing about its
+ * release status: the release-info file also lists notToBeReleased (Level C)
+ * objects, so a status-like label could contradict the Clean Core level.
+ */
+export function sourceLabel(source: SAPObject["source"]): string {
+  return source === "released"
+    ? "SAP Cloudification Repository (object release info)"
+    : "SAP Cloudification Repository (Classic API classifications)";
+}
+
+/** Explain a miss in terms of what the queried dataset actually contains. */
+export function objectNotFoundMessage(params: {
+  object_type: string;
+  object_name: string;
+  system_type: SystemType;
+  version: string;
+  clean_core_level: CleanCoreLevel;
+}): string {
+  const { object_type, object_name, system_type, version, clean_core_level } = params;
+  const obj = `${object_type.toUpperCase()} ${object_name.toUpperCase()}`;
+  const alternatives = "To find a released alternative, use sap_search_objects with a few words describing what the object does.";
+
+  if (system_type === "btp") {
+    return (
+      `${obj} is not listed in the Cloudification Repository for BTP ABAP Environment, ` +
+      `so it is not available for ABAP Cloud development there. ` +
+      `BTP ABAP Environment contains no S/4HANA application objects (tables, BAPIs, application CDS views): ` +
+      `if this is an S/4HANA object, query again with system_type 'public_cloud' (or 'private_cloud' / 'on_premise'). ` +
+      alternatives
+    );
+  }
+
+  if (system_type === "public_cloud") {
+    return (
+      `${obj} is not listed in the Cloudification Repository for S/4HANA Cloud Public Edition: ` +
+      `it is not released for ABAP Cloud development, and SAP publishes no successor for it in this dataset. ` +
+      alternatives
+    );
+  }
+
+  const classicChecked = needsClassicApis(clean_core_level, system_type);
+  return (
+    `${obj} is not listed in the Cloudification Repository for ${system_type} (version: ${version})` +
+    (classicChecked ? " nor in the Classic API list" : "") +
+    `: it is not released, so it is Level C (internal) or Level D (noAPI) if it exists at all. ` +
+    (classicChecked
+      ? ""
+      : `Classic APIs (Level B) were not checked: query again with clean_core_level 'B' or higher to include them. `) +
+    alternatives
+  );
+}
+
+// ---------------------------------------------------------------------------
 // Handler 2: Get Object Details
 // ---------------------------------------------------------------------------
 
@@ -379,11 +436,7 @@ export async function handleGetObjectDetails(params: {
   if (!obj) {
     return {
       found: false,
-      message:
-        `Object ${object_type} ${object_name} was NOT found in the Cloudification Repository ` +
-        `for system type '${system_type}' (version: ${version}). ` +
-        `The object may not exist, or is likely Level C (internal) or Level D (noAPI). ` +
-        `It is NOT available for ABAP Cloud (Level A) development.`,
+      message: objectNotFoundMessage(params),
     };
   }
 
@@ -412,7 +465,7 @@ export async function handleGetObjectDetails(params: {
       applicationComponent: obj.applicationComponent || "N/A",
       softwareComponent: obj.softwareComponent || "N/A",
       typeDescription: OBJECT_TYPE_DESCRIPTIONS[obj.objectType] ?? "",
-      source: obj.source === "released" ? "Released APIs (Tier 1)" : "Classic APIs (Tier 2)",
+      source: sourceLabel(obj.source),
       successor: obj.successor
         ? {
             classification: obj.successor.classification,
