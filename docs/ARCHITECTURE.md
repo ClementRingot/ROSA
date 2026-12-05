@@ -125,6 +125,7 @@ Rate limiting is always on regardless of auth mode: `/mcp` and `/api` default to
 | **npx / local (stdio)** | n/a¹ | n/a¹ | n/a¹ | n/a¹ |
 | **Docker / self-host (HTTP)** | ✅ | ✅ | ✖² | ✅ |
 | **Node PaaS** (Railway, Render, Heroku, Fly…) | ✅ | ✅ | ✖² | ✅ |
+| **Vercel** (serverless) | ✅ | ✅ | ✖² | ✅ |
 | **SAP BTP Cloud Foundry** (MTA) | ✅ | ✅ | ✅ | ✅ |
 | **Classic Cloud Foundry** (non-BTP) | ✅ | ✅ | ✖³ | ✅ |
 
@@ -202,8 +203,10 @@ Exposed on `POST /mcp`; each has an identical REST counterpart under `/api`.
 ## Source layout
 
 ```
+server.ts                    # Vercel entry point (exports the app from http-app.ts)
 src/
 ├── index.ts                 # Entry point (transport + CLI flag selection)
+├── http-app.ts              # Express app factory (MCP + REST), no listen()
 ├── constants.ts             # URLs, mappings, cache TTL
 ├── types.ts                 # Type definitions
 ├── middleware/oauth.ts      # Auth mode detection + wiring

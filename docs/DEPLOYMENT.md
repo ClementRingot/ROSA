@@ -10,6 +10,7 @@ then jump to the section.
 - [Build from source](#build-from-source) — clone, `npm ci`, Docker, `mbt build`
 - [SAP BTP Cloud Foundry: two paths](#sap-btp-cloud-foundry-two-paths)
 - [Node.js PaaS hosts](#nodejs-paas-hosts) (Railway, Render, Heroku, Fly.io…)
+- [Vercel (serverless)](#vercel-serverless)
 - [Configuration reference](#configuration-reference)
 - [Verifying a running instance](#verifying-a-running-instance)
 - [Troubleshooting](#troubleshooting)
@@ -26,6 +27,7 @@ then jump to the section.
 | Run without Node.js installed | Native executable | public (stdio) | [Build without npm](#build-without-npm) |
 | Run as a server / self-host | Docker (GHCR image) | public · OIDC · API keys | [Build without npm](#build-without-npm) |
 | Deploy on a generic Node host | Node PaaS | public · OIDC · API keys | [Node.js PaaS hosts](#nodejs-paas-hosts) |
+| Deploy serverless (scale to zero) | Vercel | public · OIDC · API keys | [Vercel (serverless)](#vercel-serverless) |
 | Deploy on SAP BTP Cloud Foundry | MTA (from source) or npm wrapper | public · OIDC · XSUAA · API keys | [Two paths](#sap-btp-cloud-foundry-two-paths) |
 | Deploy on classic Cloud Foundry | `cf push` | public · OIDC · API keys | [cloud-foundry-classic.md](./cloud-foundry-classic.md) |
 | Modify the code | Build from source | all | [Build from source](#build-from-source) |
@@ -360,6 +362,49 @@ Resource footprint is small: ~100–150 MB RAM, minimal CPU, no disk at runtime
 
 For a fully hosted, zero-setup option, point your client at an existing public
 instance's `/mcp` URL (public, read-only).
+
+---
+
+## Vercel (serverless)
+
+ROSA runs on [Vercel Functions](https://vercel.com/docs/functions) using Vercel's
+zero-config Express support. Nothing to configure beyond importing the repo:
+
+1. **Import the repository** in Vercel (New Project → Git repository). The
+   framework preset is pinned to **Express** by `vercel.json`.
+2. Keep the defaults: build command `npm run build`, no output directory.
+3. *(Optional)* add `OAUTH_ISSUER` + `OAUTH_AUDIENCE` and/or `API_KEYS` as
+   environment variables to make the instance private.
+4. Deploy. Your endpoints are `https://<project>.vercel.app/mcp`, `/api/*` and
+   `/health`.
+
+**How it is wired.** Vercel picks the root [`server.ts`](../server.ts), which
+default-exports the Express app built by `src/http-app.ts` — the same app
+`dist/index.js` serves with `--http`, minus the `listen()`. `TRANSPORT` and
+`PORT` are not needed: the function is always HTTP. `server.ts` also loads
+`sap_abbreviation_dictionary.json` through a literal `require()`, which is what
+makes Vercel's file tracer ship it with the function. `server.ts` is used only
+on Vercel; npm, Docker, the binaries and BTP still start `dist/index.js`.
+
+**What behaves differently on a serverless host**
+
+| Topic | Impact | Recommendation |
+| --- | --- | --- |
+| **Data cache** (in memory, 24h) | Lives as long as a function instance. A cold start re-downloads the dataset (2–5 MB) from GitHub, so the first request after a cold start is slower. Fluid compute reuses warm instances, which limits it. | Nothing required. |
+| **PCE version discovery** | Uses the unauthenticated GitHub API (60 requests/hour per IP). If exceeded, ROSA falls back to its built-in version list. | Nothing required; `sap_list_versions` may lag behind a brand-new PCE release. |
+| **Rate limiting** (`MCP_RATE_LIMIT`, `API_RATE_LIMIT`) | In-memory, so counted **per instance**, not globally. | Use [Vercel Firewall rate limiting](https://vercel.com/docs/vercel-firewall/vercel-waf/rate-limiting) for a real global limit. |
+| **XSUAA** | Not available (no `VCAP_SERVICES` outside Cloud Foundry). | Use OIDC or API keys. |
+| **Node.js version** | `engines: >=22` makes Vercel use its latest Node.js major. | Pin a major in Project Settings → Node.js Version if you need one. |
+
+**Plans.** The Hobby plan is free but limited to non-commercial use; use Pro
+for a company deployment.
+
+**Test the build locally** (needs the Vercel CLI):
+
+```bash
+vercel build      # produces .vercel/output (git-ignored)
+vercel dev        # serves it on http://localhost:3000
+```
 
 ---
 

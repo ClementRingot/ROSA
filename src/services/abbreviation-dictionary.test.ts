@@ -7,6 +7,7 @@ import {
   expandQueryTokens,
   findCompoundAbbreviation,
   expandCompoundAbbreviation,
+  loadAbbreviationDictionary,
   _resetForTesting,
 } from "./abbreviation-dictionary.js";
 
@@ -143,5 +144,25 @@ describe("expandCompoundAbbreviation", () => {
   it("returns null for unknown token", () => {
     const result = expandCompoundAbbreviation("xyzzy");
     expect(result).toBeNull();
+  });
+});
+
+// ===========================================================================
+// loadAbbreviationDictionary (preloaded JSON — used by the Vercel entry point)
+// ===========================================================================
+
+describe("loadAbbreviationDictionary with preloaded JSON", () => {
+  it("uses the given dictionary instead of reading the file", () => {
+    loadAbbreviationDictionary({
+      abbreviation_to_word: { zzq: "zebra quokka" },
+      word_to_abbreviations: { zebra: ["zbr"] },
+    });
+
+    const [zebra] = expandQueryTokens(["zebra"]);
+    expect(zebra.alternatives.has("zbr")).toBe(true);
+    // The on-disk dictionary was not loaded on top of it
+    const [billing] = expandQueryTokens(["billing"]);
+    expect(billing.alternatives.size).toBe(0);
+    expect(findCompoundAbbreviation(["zebra", "quokka"], 0)).not.toBeNull();
   });
 });

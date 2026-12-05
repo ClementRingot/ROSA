@@ -17,7 +17,7 @@ export interface ExpandedToken {
   alternatives: Set<string>;
 }
 
-interface DictionaryJson {
+export interface DictionaryJson {
   abbreviation_to_word: Record<string, string>;
   word_to_abbreviations: Record<string, string[]>;
 }
@@ -44,15 +44,8 @@ let loaded = false;
 // Dictionary loading
 // ---------------------------------------------------------------------------
 
-/**
- * Load the abbreviation dictionary JSON once. Safe to call multiple times.
- * On failure (file not found), logs a warning and leaves maps empty.
- */
-export function loadAbbreviationDictionary(): void {
-  if (loaded) return;
-  loaded = true;
-
-  let json: DictionaryJson | null = null;
+/** Find and parse sap_abbreviation_dictionary.json next to the code, or null. */
+function readDictionaryFile(): DictionaryJson | null {
   const candidatePaths: string[] = [];
 
   try {
@@ -85,12 +78,27 @@ export function loadAbbreviationDictionary(): void {
   for (const p of candidatePaths) {
     try {
       const raw = readFileSync(p, "utf-8");
-      json = JSON.parse(raw) as DictionaryJson;
-      break;
+      return JSON.parse(raw) as DictionaryJson;
     } catch {
       // Try next path
     }
   }
+  return null;
+}
+
+/**
+ * Load the abbreviation dictionary JSON once. Safe to call multiple times.
+ * On failure (file not found), logs a warning and leaves maps empty.
+ *
+ * `preloaded` skips the file lookup: hosts whose bundler cannot see a runtime
+ * `readFileSync` (Vercel — see server.ts) import the JSON statically and pass
+ * it in before the first search.
+ */
+export function loadAbbreviationDictionary(preloaded?: DictionaryJson): void {
+  if (loaded) return;
+  loaded = true;
+
+  const json = preloaded ?? readDictionaryFile();
 
   if (!json) {
     console.warn(

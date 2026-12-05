@@ -5,7 +5,7 @@
 // bundle — and therefore the native binaries — report the real version. Inside
 // a bundle `require('../package.json')` is not resolvable, which is why the
 // unbundled fallback in src/index.ts alone reported a stale version for the
-// binaries. See src/index.ts resolveVersion().
+// binaries. See src/http-app.ts resolveVersion().
 import { readFileSync, copyFileSync } from "node:fs";
 import { build } from "esbuild";
 
