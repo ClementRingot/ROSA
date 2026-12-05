@@ -1,45 +1,45 @@
 {
   "_metadata": {
     "source": "github.com/SAP/abap-atc-cr-cv-s4hc (Cloudification Repository)",
-    "description": "Dictionnaire des abréviations SAP extraites des noms d'objets du Cloudification Repository",
-    "total_abbreviations": 303,
-    "total_unique_words": 205,
-    "usage": "Utilisé par un algorithme pour générer toutes les combinaisons possibles d'abréviations pour un ensemble de mots"
+    "description": "SAP abbreviations used in Cloudification Repository object names. Every entry is checked against real object names by scripts/check-abbreviation-dictionary.mjs.",
+    "total_abbreviations": 304,
+    "total_unique_words": 198,
+    "usage": "abbreviation_to_word gives each abbreviation's primary meaning (multi-word values are compound abbreviations); word_to_abbreviations drives query expansion and may list one abbreviation under several words; abbreviation_confounders lists longer strings that contain an abbreviation without meaning it (EXT in TEXT), which search ignores."
   },
   "abbreviation_to_word": {
-    "ACCT": "Account",
     "ACCNT": "Account",
+    "ACCT": "Account",
     "ACCTG": "Accounting",
-    "ACTVTN": "Activation",
+    "ACCTGDOC": "Accounting Document",
     "ACTL": "Actual",
+    "ACTVTN": "Activation",
+    "ACTY": "Activity",
+    "ADDL": "Additional",
     "ADDR": "Address",
-    "ADDTL": "Additional",
     "ADM": "Administration",
-    "AGRMT": "Agreement",
     "AGRMNT": "Agreement",
+    "AGRMT": "Agreement",
     "ALLOC": "Allocation",
     "ALLWD": "Allowed",
     "AMNT": "Amount",
+    "AMT": "Amount",
     "ANA": "Analytics",
     "APP": "Application",
     "APPRVL": "Approval",
-    "APPRVD": "Approved",
     "APPT": "Appointment",
     "ASSGMT": "Assignment",
     "ASSGN": "Assignment",
-    "ASST": "Asset",
     "ASSOC": "Association",
+    "ASST": "Asset",
     "ATP": "Available to Promise",
     "AUTH": "Authorization",
-    "AUTHRZTN": "Authorization",
     "AVAIL": "Availability",
-    "AVLBLTY": "Availability",
     "AWD": "Award",
     "AWDG": "Awarding",
     "BAL": "Business Application Log",
     "BIL": "Billing",
     "BILLG": "Billing",
-    "BLR": "Billing",
+    "BILLGDOC": "Billing Document",
     "BLK": "Block",
     "BLKG": "Blocking",
     "BNK": "Bank",
@@ -47,29 +47,29 @@
     "BP": "Business Partner",
     "BSC": "Basic",
     "BSP": "Business Server Pages",
+    "BUPA": "Business Partner",
     "BUS": "Business",
     "CA": "Contract Account",
     "CAL": "Calendar",
     "CALC": "Calculation",
-    "CANCLTN": "Cancellation",
     "CANCLN": "Cancellation",
     "CAT": "Category",
     "CC": "Company Code",
+    "CCTR": "Cost Center",
     "CDS": "Core Data Services",
-    "CFMN": "Confirmation",
     "CFG": "Configuration",
+    "CHARC": "Characteristic",
     "CHG": "Change",
     "CHK": "Check",
     "CHRG": "Charge",
     "CK": "Check",
     "CL": "Class",
     "CLASSFCTN": "Classification",
+    "CLFN": "Classification",
     "CMPNY": "Company",
     "CNDN": "Condition",
-    "CNDTN": "Condition",
-    "CNFMTN": "Confirmation",
     "CNSLDTN": "Consolidation",
-    "CNTL": "Control",
+    "CNTRCT": "Contract",
     "CNTRY": "Country",
     "CO": "Controlling",
     "COCODE": "Company Code",
@@ -77,15 +77,18 @@
     "COMM": "Communication",
     "COMP": "Component",
     "CONF": "Configuration",
+    "CONTR": "Contract",
     "CONTRACCT": "Contract Account",
     "CORR": "Correction",
     "CP": "Cloud Platform",
     "CR": "Credit",
+    "CRCY": "Currency",
     "CRM": "Customer Relationship Management",
-    "CRRNCY": "Currency",
     "CSTMR": "Customer",
     "CTRL": "Control",
+    "CURR": "Currency",
     "CUST": "Customer",
+    "CUSTRET": "Customer Return",
     "CYC": "Cycle",
     "DB": "Database",
     "DCSN": "Decision",
@@ -98,6 +101,7 @@
     "DISC": "Discount",
     "DISTR": "Distribution",
     "DLP": "Delivery Processing",
+    "DLV": "Delivery",
     "DMND": "Demand",
     "DOC": "Document",
     "DOMA": "Domain",
@@ -105,10 +109,8 @@
     "DSCR": "Description",
     "DTEL": "Data Element",
     "DTL": "Detail",
-    "EDTBL": "Editable",
     "EFF": "Effective",
     "ELMNT": "Element",
-    "ENHNC": "Enhancement",
     "ENTR": "Entry",
     "EVAL": "Evaluation",
     "EVNT": "Event",
@@ -122,39 +124,37 @@
     "FCST": "Forecast",
     "FI": "Finance",
     "FIN": "Finance",
-    "FINL": "Final",
     "FIX": "Fixed",
-    "FIXG": "Fixing",
     "FLD": "Field",
     "FLG": "Flag",
     "FLW": "Flow",
     "FPRNT": "Footprint",
-    "FSCM": "Financial Supply Chain Management",
-    "FUP": "Follow-Up",
+    "FRT": "Freight",
     "FUNC": "Function",
+    "FUP": "Follow-Up",
     "FW": "Forward",
-    "FWD": "Forward",
     "GL": "General Ledger",
     "GR": "Goods Receipt",
     "GRP": "Group",
-    "GRPG": "Grouping",
     "HDR": "Header",
     "HIER": "Hierarchy",
     "HNDLG": "Handling",
     "HNDLGUNIT": "Handling Unit",
     "HU": "Handling Unit",
     "IM": "Inventory Management",
-    "INBND": "Inbound",
-    "INCTRMS": "Incoterms",
+    "INB": "Inbound",
+    "INBD": "Inbound",
     "INFOREC": "Info Record",
+    "INSP": "Inspection",
     "INSTR": "Instruction",
     "INSTRN": "Instruction",
-    "INT": "Internal",
     "INV": "Invoice",
+    "INVC": "Invoice",
     "INVCG": "Invoicing",
     "INVTRY": "Inventory",
     "ITM": "Item",
-    "JNL": "Journal",
+    "JRNL": "Journal",
+    "JRNLENTR": "Journal Entry",
     "JVA": "Joint Venture Accounting",
     "KPI": "Key Performance Indicator",
     "LBL": "Label",
@@ -174,15 +174,12 @@
     "MLSTN": "Milestone",
     "MM": "Materials Management",
     "MNT": "Maintenance",
-    "MOD": "Model",
     "MSG": "Message",
     "MSMT": "Measurement",
-    "MTRL": "Material",
     "NEGTTN": "Negotiation",
-    "NGN": "Negotiation",
     "NM": "Name",
-    "NOTIF": "Notification",
     "NOTI": "Notification",
+    "NOTIF": "Notification",
     "NR": "Number",
     "NUM": "Number",
     "OA": "Output Agent",
@@ -193,44 +190,49 @@
     "ORD": "Order",
     "ORG": "Organization",
     "ORGL": "Organizational",
+    "OUTB": "Outbound",
     "OUTBND": "Outbound",
-    "OVW": "Overview",
     "PARAM": "Parameter",
-    "PARTICPTN": "Participation",
     "PAYMT": "Payment",
+    "PAYT": "Payment",
     "PAYTTRM": "Payment Term",
     "PCE": "Private Cloud Edition",
     "PD": "Period",
     "PHYS": "Physical",
     "PKG": "Package",
     "PLN": "Plan",
+    "PLND": "Planned",
     "PLNG": "Planning",
     "PLNT": "Plant",
-    "PLNTGT": "Plan Target",
     "PM": "Plant Maintenance",
     "PO": "Purchase Order",
     "POS": "Position",
     "POSTG": "Posting",
     "PP": "Production Planning",
     "PRCG": "Pricing",
-    "PRCSNG": "Processing",
     "PRD": "Period",
     "PRDN": "Production",
-    "PRDNORD": "Production Order",
     "PRFT": "Profit",
-    "PRJCT": "Project",
-    "PRMRY": "Primary",
+    "PRFTCTR": "Profit Center",
     "PROC": "Process",
+    "PROCG": "Processing",
     "PROD": "Product",
     "PRODFPRNT": "Product Footprint",
+    "PRODN": "Production",
+    "PRODNORD": "Production Order",
+    "PROJ": "Project",
     "PRPSD": "Proposed",
     "PRTN": "Partner",
     "PUB": "Public",
     "PUBD": "Published",
     "PUR": "Purchasing",
     "PURCH": "Purchase",
-    "QTN": "Quotation",
+    "PURG": "Purchasing",
+    "PURORD": "Purchase Order",
+    "PURREQN": "Purchase Requisition",
+    "QLTY": "Quality",
     "QTAN": "Quotation",
+    "QTN": "Quotation",
     "QTY": "Quantity",
     "QUAL": "Quality",
     "RAP": "RESTful ABAP Programming",
@@ -241,43 +243,43 @@
     "REL": "Release",
     "RELSHP": "Relationship",
     "REP": "Report",
-    "REPTN": "Repetition",
     "REQ": "Request",
-    "REQSTN": "Requisition",
-    "RESCHD": "Reschedule",
-    "RSLTN": "Resolution",
+    "REQN": "Requisition",
+    "RESVN": "Reservation",
+    "REVN": "Revenue",
+    "RFQ": "Request for Quotation",
+    "RQMT": "Requirement",
     "RSN": "Reason",
-    "RSVTN": "Reservation",
     "RTNG": "Rating",
-    "RVNU": "Revenue",
-    "RVSN": "Revision",
     "SCEN": "Scenario",
     "SCHED": "Schedule",
-    "SCHEDLN": "Schedule Line",
+    "SCHEDG": "Scheduling",
     "SCM": "Supply Chain Management",
     "SD": "Sales and Distribution",
+    "SDDOC": "Sales Document",
+    "SETTLMT": "Settlement",
     "SGM": "Stock and Goods Movement",
-    "SHFT": "Shift",
     "SHIPG": "Shipping",
     "SL": "Supplier List",
-    "SMLTN": "Simulation",
+    "SLS": "Sales",
+    "SLSORD": "Sales Order",
     "SN": "Serial Number",
     "SP": "Sourcing Project",
     "SPCFD": "Specified",
-    "SPL": "Supplier",
     "SPQ": "Sourcing Project Quotation",
     "SQ": "Source of Supply Quota",
     "SRC": "Source",
-    "SRCG": "Sourcing",
     "SRCE": "Source",
+    "SRCG": "Sourcing",
     "SRVC": "Service",
     "SSL": "Sourcing Supplier List",
     "STD": "Standard",
     "STK": "Stock",
+    "STOR": "Storage",
     "STS": "Status",
-    "SUBN": "Submission",
     "SUBSCRPN": "Subscription",
     "SUPLR": "Supplier",
+    "SUPLRINV": "Supplier Invoice",
     "SUPLST": "Supplier List",
     "SUPPR": "Supplier",
     "SVC": "Service",
@@ -285,9 +287,9 @@
     "SYS": "System",
     "TADIR": "Transport Directory",
     "TGT": "Target",
-    "TGTPRC": "Target Price",
     "TP": "Transactional Processing",
     "TRANS": "Transaction",
+    "TRANSP": "Transportation",
     "TRM": "Treasury and Risk Management",
     "TXT": "Text",
     "TYP": "Type",
@@ -301,14 +303,13 @@
     "VDM": "Virtual Data Model",
     "VER": "Version",
     "VM": "Vendor Master",
-    "VLTLTY": "Volatility",
-    "VNDR": "Vendor",
     "WBS": "Work Breakdown Structure",
     "WH": "Warehouse",
     "WHSE": "Warehouse",
     "WIP": "Work in Progress",
     "WOC": "Work Order Confirmation",
     "WRH": "Warehouse",
+    "WRKCTR": "Work Center",
     "XCO": "Extension Components"
   },
   "word_to_abbreviations": {
@@ -322,11 +323,14 @@
     "activation": [
       "ACTVTN"
     ],
+    "activity": [
+      "ACTY"
+    ],
     "actual": [
       "ACTL"
     ],
     "additional": [
-      "ADDTL"
+      "ADDL"
     ],
     "address": [
       "ADDR"
@@ -345,7 +349,8 @@
       "ALLWD"
     ],
     "amount": [
-      "AMNT"
+      "AMNT",
+      "AMT"
     ],
     "analytics": [
       "ANA"
@@ -359,9 +364,6 @@
     "approval": [
       "APPRVL"
     ],
-    "approved": [
-      "APPRVD"
-    ],
     "asset": [
       "ASST"
     ],
@@ -373,12 +375,10 @@
       "ASSOC"
     ],
     "authorization": [
-      "AUTH",
-      "AUTHRZTN"
+      "AUTH"
     ],
     "availability": [
-      "AVAIL",
-      "AVLBLTY"
+      "AVAIL"
     ],
     "award": [
       "AWD"
@@ -394,8 +394,7 @@
     ],
     "billing": [
       "BIL",
-      "BILLG",
-      "BLR"
+      "BILLG"
     ],
     "block": [
       "BLK"
@@ -413,14 +412,16 @@
       "CAL"
     ],
     "cancellation": [
-      "CANCLN",
-      "CANCLTN"
+      "CANCLN"
     ],
     "category": [
       "CAT"
     ],
     "change": [
       "CHG"
+    ],
+    "characteristic": [
+      "CHARC"
     ],
     "charge": [
       "CHRG"
@@ -433,7 +434,8 @@
       "CL"
     ],
     "classification": [
-      "CLASSFCTN"
+      "CLASSFCTN",
+      "CLFN"
     ],
     "collection": [
       "COLL"
@@ -448,22 +450,23 @@
       "COMP"
     ],
     "condition": [
-      "CNDN",
-      "CNDTN"
+      "CNDN"
     ],
     "configuration": [
       "CFG",
       "CONF"
     ],
     "confirmation": [
-      "CFMN",
-      "CNFMTN"
+      "CONF"
     ],
     "consolidation": [
       "CNSLDTN"
     ],
+    "contract": [
+      "CNTRCT",
+      "CONTR"
+    ],
     "control": [
-      "CNTL",
       "CTRL"
     ],
     "controlling": [
@@ -479,7 +482,8 @@
       "CR"
     ],
     "currency": [
-      "CRRNCY"
+      "CRCY",
+      "CURR"
     ],
     "customer": [
       "CSTMR",
@@ -499,7 +503,8 @@
     ],
     "delivery": [
       "DEL",
-      "DELIV"
+      "DELIV",
+      "DLV"
     ],
     "demand": [
       "DMND"
@@ -529,17 +534,11 @@
     "domain": [
       "DOMA"
     ],
-    "editable": [
-      "EDTBL"
-    ],
     "effective": [
       "EFF"
     ],
     "element": [
       "ELMNT"
-    ],
-    "enhancement": [
-      "ENHNC"
     ],
     "entry": [
       "ENTR"
@@ -557,6 +556,9 @@
     "expense": [
       "EXP"
     ],
+    "extension": [
+      "EXT"
+    ],
     "external": [
       "EXT"
     ],
@@ -566,18 +568,12 @@
     "field": [
       "FLD"
     ],
-    "final": [
-      "FINL"
-    ],
     "finance": [
       "FI",
       "FIN"
     ],
     "fixed": [
       "FIX"
-    ],
-    "fixing": [
-      "FIXG"
     ],
     "flag": [
       "FLG"
@@ -595,17 +591,16 @@
       "FCST"
     ],
     "forward": [
-      "FW",
-      "FWD"
+      "FW"
+    ],
+    "freight": [
+      "FRT"
     ],
     "function": [
       "FUNC"
     ],
     "group": [
       "GRP"
-    ],
-    "grouping": [
-      "GRPG"
     ],
     "handling": [
       "HNDLG"
@@ -617,23 +612,22 @@
       "HIER"
     ],
     "inbound": [
-      "INBND"
+      "INB",
+      "INBD"
     ],
-    "incoterms": [
-      "INCTRMS"
+    "inspection": [
+      "INSP"
     ],
     "instruction": [
       "INSTR",
       "INSTRN"
     ],
-    "internal": [
-      "INT"
-    ],
     "inventory": [
       "INVTRY"
     ],
     "invoice": [
-      "INV"
+      "INV",
+      "INVC"
     ],
     "invoicing": [
       "INVCG"
@@ -642,7 +636,7 @@
       "ITM"
     ],
     "journal": [
-      "JNL"
+      "JRNL"
     ],
     "label": [
       "LBL"
@@ -677,8 +671,7 @@
       "MKT"
     ],
     "material": [
-      "MATL",
-      "MTRL"
+      "MATL"
     ],
     "measurement": [
       "MSMT"
@@ -689,15 +682,11 @@
     "milestone": [
       "MLSTN"
     ],
-    "model": [
-      "MOD"
-    ],
     "name": [
       "NM"
     ],
     "negotiation": [
-      "NEGTTN",
-      "NGN"
+      "NEGTTN"
     ],
     "notification": [
       "NOTI",
@@ -727,10 +716,8 @@
       "ORGL"
     ],
     "outbound": [
+      "OUTB",
       "OUTBND"
-    ],
-    "overview": [
-      "OVW"
     ],
     "package": [
       "PKG"
@@ -738,14 +725,12 @@
     "parameter": [
       "PARAM"
     ],
-    "participation": [
-      "PARTICPTN"
-    ],
     "partner": [
       "PRTN"
     ],
     "payment": [
-      "PAYMT"
+      "PAYMT",
+      "PAYT"
     ],
     "period": [
       "PD",
@@ -756,6 +741,9 @@
     ],
     "plan": [
       "PLN"
+    ],
+    "planned": [
+      "PLND"
     ],
     "planning": [
       "PLNG"
@@ -772,26 +760,24 @@
     "pricing": [
       "PRCG"
     ],
-    "primary": [
-      "PRMRY"
-    ],
     "process": [
       "PROC"
     ],
     "processing": [
-      "PRCSNG"
+      "PROCG"
     ],
     "product": [
       "PROD"
     ],
     "production": [
-      "PRDN"
+      "PRDN",
+      "PRODN"
     ],
     "profit": [
       "PRFT"
     ],
     "project": [
-      "PRJCT"
+      "PROJ"
     ],
     "proposed": [
       "PRPSD"
@@ -806,9 +792,11 @@
       "PURCH"
     ],
     "purchasing": [
-      "PUR"
+      "PUR",
+      "PURG"
     ],
     "quality": [
+      "QLTY",
       "QUAL"
     ],
     "quantity": [
@@ -842,32 +830,26 @@
     "release": [
       "REL"
     ],
-    "repetition": [
-      "REPTN"
-    ],
     "report": [
       "REP"
     ],
     "request": [
       "REQ"
     ],
-    "requisition": [
-      "REQSTN"
+    "requirement": [
+      "RQMT"
     ],
-    "reschedule": [
-      "RESCHD"
+    "requisition": [
+      "REQN"
     ],
     "reservation": [
-      "RSVTN"
-    ],
-    "resolution": [
-      "RSLTN"
+      "RESVN"
     ],
     "revenue": [
-      "RVNU"
+      "REVN"
     ],
-    "revision": [
-      "RVSN"
+    "sales": [
+      "SLS"
     ],
     "scenario": [
       "SCEN"
@@ -875,18 +857,18 @@
     "schedule": [
       "SCHED"
     ],
+    "scheduling": [
+      "SCHEDG"
+    ],
     "service": [
       "SRVC",
       "SVC"
     ],
-    "shift": [
-      "SHFT"
+    "settlement": [
+      "SETTLMT"
     ],
     "shipping": [
       "SHIPG"
-    ],
-    "simulation": [
-      "SMLTN"
     ],
     "source": [
       "SRC",
@@ -907,14 +889,13 @@
     "stock": [
       "STK"
     ],
-    "submission": [
-      "SUBN"
+    "storage": [
+      "STOR"
     ],
     "subscription": [
       "SUBSCRPN"
     ],
     "supplier": [
-      "SPL",
       "SUPLR",
       "SUPPR"
     ],
@@ -929,6 +910,12 @@
     ],
     "transaction": [
       "TRANS"
+    ],
+    "transport": [
+      "TRANSP"
+    ],
+    "transportation": [
+      "TRANSP"
     ],
     "type": [
       "TYP"
@@ -948,19 +935,225 @@
     "variant": [
       "VAR"
     ],
-    "vendor": [
-      "VNDR"
-    ],
     "version": [
       "VER"
-    ],
-    "volatility": [
-      "VLTLTY"
     ],
     "warehouse": [
       "WH",
       "WHSE",
       "WRH"
+    ]
+  },
+  "abbreviation_confounders": {
+    "AMT": [
+      "PARAMT"
+    ],
+    "ANA": [
+      "ANAGRA",
+      "MANAG"
+    ],
+    "APP": [
+      "APPOIN",
+      "MAPP"
+    ],
+    "ASST": [
+      "CLASST"
+    ],
+    "BIL": [
+      "BILIT",
+      "BILLOF",
+      "MOBIL"
+    ],
+    "BSC": [
+      "SUBSC"
+    ],
+    "CAL": [
+      "CALC",
+      "CALL",
+      "ESCAL",
+      "FISCAL",
+      "FSCAL",
+      "ICAL",
+      "LOCAL",
+      "SCALE"
+    ],
+    "CAT": [
+      "CATALOG",
+      "CATTR",
+      "ICAT",
+      "LOCAT"
+    ],
+    "COMP": [
+      "COMPAN",
+      "COMPL",
+      "COMPR",
+      "COMPUT"
+    ],
+    "CONTR": [
+      "CONTROL"
+    ],
+    "CORR": [
+      "CORRELA",
+      "CORRESP"
+    ],
+    "CURR": [
+      "CURRENT",
+      "OCCURR",
+      "RECURR"
+    ],
+    "CUST": [
+      "CUSTOM"
+    ],
+    "DEF": [
+      "DEFAULT",
+      "DEFECT"
+    ],
+    "DEL": [
+      "DELAY",
+      "DELET",
+      "DELTA",
+      "ODEL"
+    ],
+    "DET": [
+      "DETECT",
+      "ODET"
+    ],
+    "DISC": [
+      "DISCON",
+      "DISCREP"
+    ],
+    "ENTR": [
+      "CENTR"
+    ],
+    "EXP": [
+      "EXPECT",
+      "EXPED",
+      "EXPIR",
+      "EXPORT",
+      "EXPOS",
+      "EXPR"
+    ],
+    "EXT": [
+      "NEXT",
+      "TEXT"
+    ],
+    "FAC": [
+      "FACTOR",
+      "FACTUR"
+    ],
+    "FIN": [
+      "DEFIN",
+      "FINAL",
+      "FIND",
+      "FINISH"
+    ],
+    "FIX": [
+      "PREFIX",
+      "SUFFIX"
+    ],
+    "INSP": [
+      "FINSP"
+    ],
+    "INV": [
+      "INVAL",
+      "INVENT",
+      "INVEST",
+      "INVTRY"
+    ],
+    "ITM": [
+      "ITMEMO"
+    ],
+    "LDGR": [
+      "LDGROUP"
+    ],
+    "LGR": [
+      "LGROUP",
+      "LLGR"
+    ],
+    "LOC": [
+      "LOCAL"
+    ],
+    "NOTI": [
+      "NOTICE"
+    ],
+    "NUM": [
+      "ENUM",
+      "NUMERI"
+    ],
+    "OPR": [
+      "PROPRI"
+    ],
+    "ORD": [
+      "BORDER",
+      "COORD",
+      "RECORD",
+      "WORD"
+    ],
+    "POS": [
+      "COMPOS",
+      "DISPOS",
+      "EXPOS",
+      "POST",
+      "PROPOS",
+      "PURPOS"
+    ],
+    "PROC": [
+      "PROCED",
+      "PROCUR"
+    ],
+    "PROD": [
+      "PRODN"
+    ],
+    "PURG": [
+      "PURGE"
+    ],
+    "QUAL": [
+      "QUALIF"
+    ],
+    "RCV": [
+      "ARCV"
+    ],
+    "REG": [
+      "REGION",
+      "REGUL"
+    ],
+    "REL": [
+      "PRELIM",
+      "RELAT",
+      "RELSHP"
+    ],
+    "REP": [
+      "CREPAN",
+      "PREPA",
+      "REPETI",
+      "REPLAC",
+      "REPLIC",
+      "REPRES"
+    ],
+    "STD": [
+      "TESTD"
+    ],
+    "STOR": [
+      "COSTOR",
+      "HISTOR"
+    ],
+    "VAL": [
+      "EVAL",
+      "IVAL",
+      "OVAL",
+      "RVAL",
+      "VALID",
+      "VALUA"
+    ],
+    "VER": [
+      "AVER",
+      "EVER",
+      "IVER",
+      "NVER",
+      "OVER",
+      "RVER",
+      "VERF",
+      "VERIF"
     ]
   }
 }

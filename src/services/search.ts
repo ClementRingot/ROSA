@@ -4,7 +4,7 @@
 
 import type { SAPObject, IndexedObject } from "../types.js";
 import type { ExpandedToken } from "./abbreviation-dictionary.js";
-import { findCompoundAbbreviation } from "./abbreviation-dictionary.js";
+import { findCompoundAbbreviation, tokenHasAbbreviation } from "./abbreviation-dictionary.js";
 
 // Known technical prefixes to strip from SAP object names
 const TECHNICAL_PREFIXES = new Set([
@@ -215,17 +215,28 @@ export function prefixSimilarity(a: string, b: string): number {
  *
  * score = exactMatch            × 1000  (full objectName === query)
  *       + tokenMatches          × 10    (query token fully matches a name token)
- *       + abbreviationMatches   × 7     (query token matches via abbreviation dictionary)
- *       + partialTokenMatches   × 3     (query token ⊂ name token, or name token ⊂ query token if len ≥ 4)
+ *       + abbreviationMatches   × 7     (a name token IS an abbreviation of the query token)
+ *       + partialTokenMatches   × 3     (query token ⊂ name token, or name token ⊂ query token if len ≥ 4,
+ *                                        or an abbreviation of it inside a name token)
  *       + prefixMatches         × 2     (query token shares a significant prefix with a name token)
  *       + componentMatch        × 5     (query token matches an applicationComponent segment)
  *       + nameContains          × 8     (raw query is a substring of objectName)
  *       + namePrefix            × 20    (objectName starts with the raw query — very strong signal)
  *       + compoundPrefix        × 25    (joined query tokens form a prefix of a name token)
- *       + compoundAbbreviation  × 18    (compound phrase ↔ abbreviation matches a name token)
+ *       + compoundAbbreviation  × 18    (compound phrase ↔ abbreviation starts a name token)
+ *       + compoundAbbreviationContains × 12 (same abbreviation, inside a longer name token)
+ *       + abbreviationOnlyBonus         (single-word query found only as an abbreviation:
+ *                                        brings the token score up to ABBREVIATION_ONLY_SCORE)
  *       + compoundContains      × 15    (all query tokens found inside one name token, any order)
  *       + compoundPrefixFuzzy   × 12    (concatenated prefixes of query tokens match start of a name token)
  */
+/**
+ * Score of a single-word query's weakest intended hit: the word found only as
+ * an abbreviation inside a name token (partial 3 + abbreviationOnly 7). The
+ * search handler's relative threshold never cuts above it for one-word queries.
+ */
+export const ABBREVIATION_ONLY_SCORE = 10;
+
 export interface ScoreResult {
   /** Final score after coverage penalty (used for sorting/filtering) */
   score: number;
@@ -251,6 +262,7 @@ export function scoreObject(
   // 2. Token-level matching
   let tokenMatches = 0;
   let abbreviationMatches = 0;
+  let forwardAbbreviationTokens = 0; // query tokens found only as an abbreviation in the name
   let partialTokenMatches = 0;
   let prefixMatches = 0;
   let componentMatch = 0;
@@ -259,8 +271,8 @@ export function scoreObject(
   for (let qi = 0; qi < queryTokens.length; qi++) {
     const qt = queryTokens[qi];
     let fullMatch = false;
-    let abbrMatch = false;
     let partialMatch = false;
+    let forwardPartial = false; // a name token contains the whole query token
     let prefixMatch = false;
     let anyMatch = false;
 
@@ -271,6 +283,7 @@ export function scoreObject(
         break;
       } else if (nt.includes(qt)) {
         partialMatch = true;
+        forwardPartial = true;
         anyMatch = true;
       } else if (qt.includes(nt) && nt.length >= 4) {
         partialMatch = true;
@@ -281,38 +294,43 @@ export function scoreObject(
       }
     }
 
-    // Abbreviation matching: if no fullMatch and we have expanded tokens
+    // Abbreviation matching: if no fullMatch and we have expanded tokens.
+    // Strength: 3 = a name token IS the abbreviation (CMS_..._CURR), 2 = a name
+    // token carries it inside a concatenation (I_PURGDOCUMENT), 1 = a name token
+    // is part of the alternative (weakest, e.g. CHAR inside CHARC).
+    let abbrStrength = 0;
     if (!fullMatch && expandedTokens && expandedTokens[qi]) {
-      const alts = expandedTokens[qi].alternatives;
-      if (alts.size > 0) {
-        for (const alt of alts) {
-          for (const nt of nameTokens) {
-            if (nt === alt) {
-              // Exact match via abbreviation
-              abbrMatch = true;
-              anyMatch = true;
-              break;
-            } else if (nt.includes(alt) && alt.length >= 3) {
-              // Abbreviation contained in a concatenated name token
-              abbrMatch = true;
-              anyMatch = true;
-            } else if (alt.includes(nt) && nt.length >= 4) {
-              // Name token contained in the alternative
-              abbrMatch = true;
-              anyMatch = true;
-            }
+      for (const alt of expandedTokens[qi].alternatives) {
+        for (const nt of nameTokens) {
+          if (nt === alt) {
+            abbrStrength = 3;
+            break;
+          } else if (abbrStrength < 2 && tokenHasAbbreviation(nt, alt)) {
+            // Not inside a confounder such as EXT in TEXT
+            abbrStrength = 2;
+          } else if (abbrStrength < 1 && alt.includes(nt) && nt.length >= 4) {
+            abbrStrength = 1;
           }
-          if (abbrMatch) break;
         }
+        if (abbrStrength === 3) break;
       }
+      if (abbrStrength > 0) anyMatch = true;
     }
 
     if (fullMatch) {
       tokenMatches++;
-    } else if (abbrMatch) {
+    } else if (abbrStrength === 3 || (forwardPartial && abbrStrength === 2)) {
+      // A name token that IS the abbreviation, or the full word inside a
+      // concatenation that also carries its abbreviation (PURCHASING holds PUR)
       abbreviationMatches++;
-    } else if (partialMatch) {
+      if (!forwardPartial) forwardAbbreviationTokens++;
+    } else if (partialMatch || abbrStrength > 0) {
+      // Only an abbreviation inside a concatenation: weighs like a partial
+      // match, so I_SLSORD... does not outrank I_SALESORDER...
+      // (A reverse partial, like CURR inside "currency", does not count as
+      // finding the word itself: only a forward one does.)
       partialTokenMatches++;
+      if (!forwardPartial && abbrStrength === 2) forwardAbbreviationTokens++;
     } else if (prefixMatch) {
       prefixMatches++;
     }
@@ -346,6 +364,7 @@ export function scoreObject(
   let compoundContains = 0;
   let compoundPrefixFuzzy = 0;
   let compoundAbbreviation = 0;
+  let compoundAbbreviationContains = 0;
 
   if (queryTokens.length > 1) {
     const joinedQuery = queryTokens.join("");
@@ -395,6 +414,7 @@ export function scoreObject(
               compoundAbbreviation = 1;
               break;
             }
+            if (abbr.length >= 5 && nt.includes(abbr)) compoundAbbreviationContains = 1;
           }
           if (compoundAbbreviation) break;
         }
@@ -414,6 +434,9 @@ export function scoreObject(
                 compoundAbbreviation = 1;
                 break outerAbbr;
               }
+              // Abbreviated pair inside a longer concatenation:
+              // "sales order" → SLS+ORD in I_CUSTPROJSLSORDITEM
+              if (combined.length >= 5 && nt.includes(combined)) compoundAbbreviationContains = 1;
             }
           }
         }
@@ -430,11 +453,24 @@ export function scoreObject(
   //    BUG FIX: Previously compoundPrefixFuzzy forced matchedQueryTokens = queryTokens.length
   //    which meant "purchase order banana" vs I_PURORDSCHEDGLINE got 100% coverage
   //    even though "banana" matched nothing.
+  if (compoundAbbreviation) compoundAbbreviationContains = 0; // take the stronger signal only
+
   if (nameContains || namePrefix || compoundPrefix || compoundContains) {
     matchedQueryTokens = queryTokens.length;
-  } else if (compoundPrefixFuzzy || compoundAbbreviation) {
+  } else if (compoundPrefixFuzzy || compoundAbbreviation || compoundAbbreviationContains) {
     matchedQueryTokens = Math.max(matchedQueryTokens, 2);
   }
+
+  // 6b. Single-word query found only through an abbreviation in the name
+  //     (I_PURGDOCUMENT or CMS_..._CURR for "purchasing" / "currency"): top it
+  //     up to ABBREVIATION_ONLY_SCORE (10), just under a name holding the full
+  //     word inside a concatenation (partial 3 + nameContains 8 = 11). Before
+  //     this such names scored 3-7, fell under the relative threshold, and a
+  //     single-word query never returned them.
+  const abbreviationOnlyBonus =
+    queryTokens.length === 1 && forwardAbbreviationTokens === 1 && !nameContains
+      ? ABBREVIATION_ONLY_SCORE - (abbreviationMatches * 7 + partialTokenMatches * 3)
+      : 0;
 
   // 7. Compute raw score
   let rawScore =
@@ -448,6 +484,8 @@ export function scoreObject(
     namePrefix * 20 +
     compoundPrefix * 25 +
     compoundAbbreviation * 18 +
+    compoundAbbreviationContains * 12 +
+    abbreviationOnlyBonus +
     compoundContains * 15 +
     compoundPrefixFuzzy * 12;
 

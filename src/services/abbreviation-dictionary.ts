@@ -20,6 +20,12 @@ export interface ExpandedToken {
 export interface DictionaryJson {
   abbreviation_to_word: Record<string, string>;
   word_to_abbreviations: Record<string, string[]>;
+  /**
+   * Longer strings that contain an abbreviation without meaning it, e.g. EXT
+   * inside TEXT. An occurrence of the abbreviation that falls inside one of
+   * its confounders does not count as a match.
+   */
+  abbreviation_confounders?: Record<string, string[]>;
 }
 
 // ---------------------------------------------------------------------------
@@ -37,6 +43,9 @@ const compoundToAbbreviations = new Map<string, string[]>();
 
 /** abbreviation (lowercase) → compound word sequences */
 const abbreviationToCompound = new Map<string, string[][]>();
+
+/** abbreviation (lowercase) → confounders (lowercase), see DictionaryJson */
+const confoundersByAbbreviation = new Map<string, string[]>();
 
 let loaded = false;
 
@@ -122,6 +131,12 @@ export function loadAbbreviationDictionary(preloaded?: DictionaryJson): void {
           abbreviationToWords.set(abbr, [wordLower]);
         }
       }
+    }
+  }
+
+  if (json.abbreviation_confounders) {
+    for (const [abbr, words] of Object.entries(json.abbreviation_confounders)) {
+      confoundersByAbbreviation.set(abbr.toLowerCase(), words.map((w) => w.toLowerCase()));
     }
   }
 
@@ -244,6 +259,37 @@ export function expandCompoundAbbreviation(
   return null;
 }
 
+/**
+ * True when `token` (a lowercase name token) carries the abbreviation `abbr`:
+ * either the whole token is the abbreviation, or — for abbreviations of 3+
+ * characters — it occurs inside the token somewhere that is not part of one of
+ * its confounders. "pricegtext" does not carry "ext" (TEXT); "custprojslsord"
+ * carries "sls".
+ */
+export function tokenHasAbbreviation(token: string, abbr: string): boolean {
+  if (token === abbr) return true;
+  if (abbr.length < 3) return false;
+
+  loadAbbreviationDictionary();
+  const confounders = confoundersByAbbreviation.get(abbr);
+
+  for (let i = token.indexOf(abbr); i !== -1; i = token.indexOf(abbr, i + 1)) {
+    if (!confounders || !isConfounded(token, i, abbr, confounders)) return true;
+  }
+  return false;
+}
+
+/** Does the occurrence of `abbr` at `index` in `token` sit inside a confounder? */
+function isConfounded(token: string, index: number, abbr: string, confounders: string[]): boolean {
+  for (const c of confounders) {
+    for (let k = c.indexOf(abbr); k !== -1; k = c.indexOf(abbr, k + 1)) {
+      const start = index - k;
+      if (start >= 0 && token.startsWith(c, start)) return true;
+    }
+  }
+  return false;
+}
+
 // ---------------------------------------------------------------------------
 // Test helpers
 // ---------------------------------------------------------------------------
@@ -255,4 +301,5 @@ export function _resetForTesting(): void {
   abbreviationToWords.clear();
   compoundToAbbreviations.clear();
   abbreviationToCompound.clear();
+  confoundersByAbbreviation.clear();
 }

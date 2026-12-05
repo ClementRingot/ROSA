@@ -218,7 +218,10 @@ src/
 ├── services/
 │   ├── data-loader.ts       # GitHub fetch + 24h cache
 │   ├── search.ts            # Tokenized search + scoring
-│   └── abbreviation-dictionary.ts  # SAP abbreviation expansion
+│   └── abbreviation-dictionary.ts  # SAP abbreviation expansion + confounders
 ├── tools/register-tools.ts  # MCP tool registration
 └── schemas/common.ts        # Zod validation schemas
+sap_abbreviation_dictionary.json  # word ↔ abbreviation map, confounders
+test-fixtures/               # real SAP release snapshot for search-quality tests
+scripts/check-abbreviation-dictionary.mjs  # dictionary vs live SAP names
 ```

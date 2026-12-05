@@ -28,6 +28,25 @@ Tests live next to their sources as `*.test.ts`. Please add or update tests for
 any behavior change. Keep `npm run build` and `npm test` green before opening a
 PR.
 
+### Search and the abbreviation dictionary
+
+`src/services/search-quality.test.ts` runs the real search pipeline over a
+snapshot of SAP's public cloud release file
+(`test-fixtures/public-cloud-objects.json.gz`). It checks recall for every word
+of `sap_abbreviation_dictionary.json`, known false positives, and the rank of
+well-known APIs. When you change the dictionary or the scoring:
+
+```bash
+node scripts/check-abbreviation-dictionary.mjs  # every entry must occur in real SAP names (fetches live data)
+npx vitest run src/services/search-quality.test.ts
+```
+
+An abbreviation that also appears inside unrelated words (EXT in TEXT) gets
+an entry in `abbreviation_confounders`: the longer strings in which an
+occurrence does not count. To refresh the snapshot, run
+`node scripts/update-search-fixture.mjs`, then review what moves in the
+quality tests.
+
 See [docs/DEPLOYMENT.md](./docs/DEPLOYMENT.md) for build/run details and
 [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md) for how the pieces fit together.
 

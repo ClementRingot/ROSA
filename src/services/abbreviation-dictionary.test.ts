@@ -21,13 +21,14 @@ beforeEach(() => {
 // ===========================================================================
 
 describe("expandQueryTokens", () => {
-  it("expands 'billing' to include abbreviations bil, billg, blr", () => {
+  it("expands 'billing' to include abbreviations bil and billg", () => {
     const result = expandQueryTokens(["billing"]);
     expect(result).toHaveLength(1);
     expect(result[0].original).toBe("billing");
     expect(result[0].alternatives.has("bil")).toBe(true);
     expect(result[0].alternatives.has("billg")).toBe(true);
-    expect(result[0].alternatives.has("blr")).toBe(true);
+    // BLR appears in no real object name and was removed
+    expect(result[0].alternatives.has("blr")).toBe(false);
     // Original should not be in alternatives
     expect(result[0].alternatives.has("billing")).toBe(false);
   });
@@ -53,19 +54,19 @@ describe("expandQueryTokens", () => {
     expect(result[0].alternatives.has("acct")).toBe(true);
   });
 
-  it("expands 'supplier' to include spl, suplr, suppr", () => {
+  it("expands 'supplier' to suplr and suppr, not spl (mostly INSPLOT / DISPLAY / SPLIT)", () => {
     const result = expandQueryTokens(["supplier"]);
     expect(result).toHaveLength(1);
-    expect(result[0].alternatives.has("spl")).toBe(true);
+    expect(result[0].alternatives.has("spl")).toBe(false);
     expect(result[0].alternatives.has("suplr")).toBe(true);
     expect(result[0].alternatives.has("suppr")).toBe(true);
   });
 
-  it("expands 'material' to include matl and mtrl", () => {
+  it("expands 'material' to matl (mtrl appears in no real object name)", () => {
     const result = expandQueryTokens(["material"]);
     expect(result).toHaveLength(1);
     expect(result[0].alternatives.has("matl")).toBe(true);
-    expect(result[0].alternatives.has("mtrl")).toBe(true);
+    expect(result[0].alternatives.has("mtrl")).toBe(false);
   });
 
   it("handles multiple tokens", () => {
@@ -101,7 +102,7 @@ describe("findCompoundAbbreviation", () => {
   });
 
   it("returns null for non-compound tokens", () => {
-    const result = findCompoundAbbreviation(["billing", "document"], 0);
+    const result = findCompoundAbbreviation(["billing", "plan"], 0);
     expect(result).toBeNull();
   });
 

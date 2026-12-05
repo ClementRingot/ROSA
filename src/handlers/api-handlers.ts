@@ -5,7 +5,7 @@
 
 import type { SAPObject, CleanCoreLevel, SystemType, IndexedObject } from "../types.js";
 import { loadData, discoverPCEVersions } from "../services/data-loader.js";
-import { tokenizeQuery, scoreObject } from "../services/search.js";
+import { tokenizeQuery, scoreObject, ABBREVIATION_ONLY_SCORE } from "../services/search.js";
 import { expandQueryTokens } from "../services/abbreviation-dictionary.js";
 import { OBJECT_TYPE_DESCRIPTIONS, CHARACTER_LIMIT } from "../constants.js";
 
@@ -289,7 +289,11 @@ export async function handleSearchObjects(params: {
   if (scored.length > 0) {
     const topScore = scored[0].score;
     const baseScore = topScore > 1000 ? topScore - 1000 : topScore;
-    const threshold = Math.max(Math.round(baseScore * 0.25), 3);
+    let threshold = Math.max(Math.round(baseScore * 0.25), 3);
+    // Single-word query: never cut a name that carries the word only as an
+    // abbreviation (scored 10, see ABBREVIATION_ONLY_SCORE in search.ts), even
+    // when the top hit stacks every bonus (43 → threshold 11).
+    if (queryTokens.length === 1) threshold = Math.min(threshold, ABBREVIATION_ONLY_SCORE);
     scored = scored.filter((s) => s.score >= threshold);
   }
 
