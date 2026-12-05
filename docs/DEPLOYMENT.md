@@ -394,7 +394,7 @@ on Vercel; npm, Docker, the binaries and BTP still start `dist/index.js`.
 | **PCE version discovery** | Uses the unauthenticated GitHub API (60 requests/hour per IP). If exceeded, ROSA falls back to its built-in version list. | Nothing required; `sap_list_versions` may lag behind a brand-new PCE release. |
 | **Rate limiting** (`MCP_RATE_LIMIT`, `API_RATE_LIMIT`) | In-memory, so counted **per instance**, not globally. | Use [Vercel Firewall rate limiting](https://vercel.com/docs/vercel-firewall/vercel-waf/rate-limiting) for a real global limit. |
 | **XSUAA** | Not available (no `VCAP_SERVICES` outside Cloud Foundry). | Use OIDC or API keys. |
-| **Node.js version** | `engines: >=22` makes Vercel use its latest Node.js major. | Pin a major in Project Settings → Node.js Version if you need one. |
+| **Node.js version** | Vercel takes the version from `engines.node` in `package.json` (it overrides Project Settings). `^22 \|\| ^24` resolves to Node.js 24, the newest major every runtime dependency supports. | Change `engines.node` to move to another major. |
 
 **Plans.** The Hobby plan is free but limited to non-commercial use; use Pro
 for a company deployment.
