@@ -316,7 +316,7 @@ Health check.
 2. If `found === true`, check `object.state` and `object.cleanCoreLevel`
 3. If `state === "released"` and `cleanCoreLevel === "A"` → yes, it's released for ABAP Cloud
 4. If `state === "deprecated"` → it was released but is now deprecated, check `successor`
-5. If `found === false` → the object is not in the repository (likely Level C/D), suggest searching for alternatives with `/api/search`
+5. If `found === false` → the object is neither released nor a Classic API. On `private_cloud` / `on_premise` that makes it **Level C** (Classic APIs are Level B and are always looked up; Level D objects are listed). On `public_cloud` / `btp` it is simply not available for ABAP Cloud. Suggest searching for alternatives with `/api/search`
 
 ### "What is the successor of MARA?"
 

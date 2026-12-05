@@ -658,7 +658,11 @@ export function registerTools(server: McpServer): void {
 
         for (const entry of result.results) {
           if (entry.status === "not_found") {
-            lines.push(`\u2753 ${entry.input} \u2014 NOT FOUND in repository (likely Level C/D or non-existent)`);
+            lines.push(
+              entry.cleanCoreLevel
+                ? `\u274c ${entry.input} \u2014 Level ${entry.cleanCoreLevel} (not released, not a Classic API \u2014 check the name if unexpected)`
+                : `\u2753 ${entry.input} \u2014 NOT FOUND: not released for ABAP Cloud on ${result.system_type}`,
+            );
           } else if (entry.status === "compliant") {
             const icon = entry.state === "deprecated" ? "\u26a0\ufe0f" : "\u2705";
             let line = `${icon} ${entry.objectType} ${entry.objectName} \u2014 Level ${entry.cleanCoreLevel} (${entry.state})`;
@@ -682,7 +686,7 @@ export function registerTools(server: McpServer): void {
           "--- Summary ---",
           `\u2705 Compliant (\u2264 Level ${result.targetLevel}): ${result.compliant}`,
           `\u274c Non-compliant: ${result.nonCompliant}`,
-          `\u2753 Not found: ${result.notFound}`,
+          `\u2753 Not listed (Level C on private cloud / on-premise): ${result.notFound}`,
           `\ud83d\udcca Compliance rate: ${result.complianceRate}%`
         );
 

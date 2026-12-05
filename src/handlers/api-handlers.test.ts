@@ -2,8 +2,32 @@
 // Unit tests for the wording shared by MCP tools and REST
 // ============================================================================
 
-import { describe, it, expect } from "vitest";
-import { sourceLabel, objectNotFoundMessage } from "./api-handlers.js";
+import { describe, it, expect, vi } from "vitest";
+
+// Two objects for private cloud / on-premise: one in the release file, one in
+// the Classic API list. loadData only returns the Classic API one when asked to.
+vi.mock("../services/data-loader.js", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../services/data-loader.js")>();
+  const released = actual.normalizeEntry(
+    { tadirObject: "DDLS", tadirObjName: "I_PRODUCT", objectType: "DDLS", objectKey: "I_PRODUCT", state: "released" },
+    "released",
+  );
+  const noApi = actual.normalizeEntry(
+    { tadirObject: "TABL", tadirObjName: "VBUK", objectType: "TABL", objectKey: "VBUK", state: "noAPI" },
+    "released",
+  );
+  const classic = actual.normalizeEntry(
+    { tadirObject: "FUNC", tadirObjName: "BAPI_PO_CREATE1", objectType: "FUNC", objectKey: "BAPI_PO_CREATE1", state: "classicAPI" },
+    "classicApi",
+  );
+  return {
+    ...actual,
+    loadData: async (_system: string, _version: string, includeClassic: boolean) =>
+      actual.buildStore(includeClassic ? [released, noApi, classic] : [released, noApi], "mock"),
+  };
+});
+
+const { sourceLabel, objectNotFoundMessage, handleGetObjectDetails, handleCheckCompliance } = await import("./api-handlers.js");
 
 describe("sourceLabel", () => {
   it("names the SAP file without implying a release status", () => {
@@ -33,17 +57,62 @@ describe("objectNotFoundMessage", () => {
     expect(msg).not.toMatch(/may not exist/);
   });
 
-  it("private_cloud at level A: says Classic APIs were not checked", () => {
-    const msg = objectNotFoundMessage({ ...base, system_type: "private_cloud", version: "2023_3" });
-    expect(msg).toContain("private_cloud (version: 2023_3)");
-    expect(msg).toContain("Classic APIs (Level B) were not checked");
-    expect(msg).toContain("clean_core_level 'B'");
+  it.each(["private_cloud", "on_premise"] as const)("%s: an object listed nowhere is Level C", (system_type) => {
+    for (const clean_core_level of ["A", "B", "D"] as const) {
+      const msg = objectNotFoundMessage({ ...base, system_type, clean_core_level, version: "2023_3" });
+      expect(msg).toContain(`${system_type} (version: 2023_3)`);
+      expect(msg).toContain("nor in the Classic API list");
+      expect(msg).toContain("it is Level C");
+      expect(msg).not.toContain("Level D");
+      expect(msg).not.toContain("were not checked");
+    }
+  });
+});
+
+describe("handleGetObjectDetails on private cloud / on-premise", () => {
+  const params = { system_type: "private_cloud" as const, version: "latest" };
+
+  it("finds a Classic API (Level B) even when asked at level A", async () => {
+    const r = await handleGetObjectDetails({ ...params, object_type: "func", object_name: "bapi_po_create1", clean_core_level: "A" });
+    expect(r.found).toBe(true);
+    if (r.found) {
+      expect(r.object.cleanCoreLevel).toBe("B");
+      expect(r.assessment.level).toBe("B");
+    }
   });
 
-  it("on_premise at level B or above: Classic API list was checked too", () => {
-    const msg = objectNotFoundMessage({ ...base, system_type: "on_premise", clean_core_level: "D" });
-    expect(msg).toContain("nor in the Classic API list");
-    expect(msg).toContain("Level C (internal) or Level D (noAPI)");
-    expect(msg).not.toContain("were not checked");
+  it("still finds a listed noAPI object as Level D", async () => {
+    const r = await handleGetObjectDetails({ ...params, object_type: "TABL", object_name: "VBUK", clean_core_level: "A" });
+    expect(r.found).toBe(true);
+    if (r.found) expect(r.object.cleanCoreLevel).toBe("D");
+  });
+
+  it("calls an object listed nowhere Level C", async () => {
+    const r = await handleGetObjectDetails({ ...params, object_type: "TABL", object_name: "ZZ_UNKNOWN", clean_core_level: "A" });
+    expect(r.found).toBe(false);
+    if (!r.found) expect(r.message).toContain("it is Level C");
+  });
+
+  it("does not look in the Classic API list on public cloud", async () => {
+    const r = await handleGetObjectDetails({ system_type: "public_cloud", version: "latest", object_type: "FUNC", object_name: "BAPI_PO_CREATE1", clean_core_level: "A" });
+    expect(r.found).toBe(false);
+    if (!r.found) expect(r.message).not.toContain("Level C");
+  });
+});
+
+describe("handleCheckCompliance: unlisted objects", () => {
+  it("marks them Level C on private cloud / on-premise", async () => {
+    for (const system_type of ["private_cloud", "on_premise"] as const) {
+      const r = await handleCheckCompliance({ object_names: "BAPI_PO_CREATE1,ZZ_UNKNOWN", target_level: "B", system_type, version: "latest" });
+      expect(r.results[0]).toMatchObject({ status: "compliant", cleanCoreLevel: "B" });
+      expect(r.results[1]).toEqual({ input: "ZZ_UNKNOWN", status: "not_found", cleanCoreLevel: "C" });
+    }
+  });
+
+  it("gives no level on public cloud or BTP", async () => {
+    for (const system_type of ["public_cloud", "btp"] as const) {
+      const r = await handleCheckCompliance({ object_names: "ZZ_UNKNOWN", target_level: "A", system_type, version: "latest" });
+      expect(r.results[0]).toEqual({ input: "ZZ_UNKNOWN", status: "not_found" });
+    }
   });
 });

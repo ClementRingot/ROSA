@@ -377,7 +377,7 @@ export function objectNotFoundMessage(params: {
   version: string;
   clean_core_level: CleanCoreLevel;
 }): string {
-  const { object_type, object_name, system_type, version, clean_core_level } = params;
+  const { object_type, object_name, system_type, version } = params;
   const obj = `${object_type.toUpperCase()} ${object_name.toUpperCase()}`;
   const alternatives = "To find a released alternative, use sap_search_objects with a few words describing what the object does.";
 
@@ -399,16 +399,20 @@ export function objectNotFoundMessage(params: {
     );
   }
 
-  const classicChecked = needsClassicApis(clean_core_level, system_type);
+  // Private cloud / on-premise: handleGetObjectDetails always looks in the
+  // Classic API list (Level B) before giving up, and Level D (noAPI) objects
+  // are listed in the release file, so an object that is in neither is Level C.
   return (
-    `${obj} is not listed in the Cloudification Repository for ${system_type} (version: ${version})` +
-    (classicChecked ? " nor in the Classic API list" : "") +
-    `: it is not released, so it is Level C (internal) or Level D (noAPI) if it exists at all. ` +
-    (classicChecked
-      ? ""
-      : `Classic APIs (Level B) were not checked: query again with clean_core_level 'B' or higher to include them. `) +
+    `${obj} is not listed in the Cloudification Repository for ${system_type} (version: ${version}) ` +
+    `nor in the Classic API list: it is Level C (internal, not released and not a Classic API), ` +
+    `provided the name is right. ` +
     alternatives
   );
+}
+
+/** Level of an object listed nowhere: Level C on private cloud / on-premise. */
+export function unlistedLevel(system_type: SystemType): CleanCoreLevel | undefined {
+  return system_type === "private_cloud" || system_type === "on_premise" ? "C" : undefined;
 }
 
 // ---------------------------------------------------------------------------
@@ -424,17 +428,16 @@ export async function handleGetObjectDetails(params: {
 }): Promise<ObjectDetailsResult | ObjectNotFoundResult> {
   const { object_type, object_name, system_type, version, clean_core_level } = params;
 
-  const store = await getStore(system_type, version, clean_core_level);
   const key = `${object_type.toUpperCase()}:${object_name.toUpperCase()}`;
-  let obj = store.objectsMap.get(key);
+  const lookup = (store: Awaited<ReturnType<typeof getStore>>) => store.objectsMap.get(key);
 
-  if (!obj) {
-    for (const [k, v] of store.objectsMap) {
-      if (k.toUpperCase() === key) {
-        obj = v;
-        break;
-      }
-    }
+  let obj = lookup(await getStore(system_type, version, clean_core_level));
+
+  // On private cloud / on-premise, an object missing from the release file may
+  // still be a Classic API (Level B): look there before calling it Level C,
+  // whatever level the caller asked for.
+  if (!obj && unlistedLevel(system_type) && !needsClassicApis(clean_core_level, system_type)) {
+    obj = lookup(await getStore(system_type, version, "B"));
   }
 
   if (!obj) {
@@ -724,7 +727,10 @@ export async function handleCheckCompliance(params: {
 
     if (!found) {
       notFound++;
-      results.push({ input: item, status: "not_found" });
+      // Not in the release file nor in the Classic API list (the store above
+      // holds both): on private cloud / on-premise that is Level C.
+      const level = unlistedLevel(system_type);
+      results.push(level ? { input: item, status: "not_found", cleanCoreLevel: level } : { input: item, status: "not_found" });
     } else if (targetLevels.has(found.cleanCoreLevel)) {
       compliant++;
       results.push({
