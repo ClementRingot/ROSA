@@ -85,7 +85,7 @@ For LLM-skill usage, the full API reference is available as a skill:
 | Run without Node.js installed | **Native executable** | download from [Releases](https://github.com/ClementRingot/ROSA/releases/latest) |
 | Run as a server / self-host | **Docker** | `docker run -p 3001:3001 ghcr.io/clementringot/rosa` |
 | Deploy on a generic Node host | **Node PaaS** | Railway / Render / Fly.io — set `TRANSPORT=http` |
-| Deploy serverless | **Vercel** | import the repo — see [DEPLOYMENT](./docs/DEPLOYMENT.md#vercel-serverless) |
+| Deploy serverless | **Vercel** | [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FClementRingot%2FROSA&project-name=rosa&repository-name=rosa) — see [DEPLOYMENT](./docs/DEPLOYMENT.md#vercel-serverless) |
 | Deploy on SAP BTP Cloud Foundry | **MTA** or **npm wrapper** | see [DEPLOYMENT](./docs/DEPLOYMENT.md#sap-btp-cloud-foundry-two-paths) |
 | Deploy on classic Cloud Foundry | **`cf push`** | see [cloud-foundry-classic](./docs/cloud-foundry-classic.md) |
 

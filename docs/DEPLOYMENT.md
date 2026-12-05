@@ -370,8 +370,9 @@ For a fully hosted, zero-setup option, point your client at the public instance:
 ROSA runs on [Vercel Functions](https://vercel.com/docs/functions) using Vercel's
 zero-config Express support. Nothing to configure beyond importing the repo:
 
-1. **Import the repository** in Vercel (New Project → Git repository). The
-   framework preset is pinned to **Express** by `vercel.json`.
+1. **Import the repository** in Vercel (New Project → Git repository), or
+   click the *Deploy with Vercel* button in the README to clone and deploy it in
+   one step. The framework preset is pinned to **Express** by `vercel.json`.
 2. Keep the defaults: build command `npm run build`, no output directory.
 3. *(Optional)* add `OAUTH_ISSUER` + `OAUTH_AUDIENCE` and/or `API_KEYS` as
    environment variables to make the instance private.
@@ -394,6 +395,7 @@ on Vercel; npm, Docker, the binaries and BTP still start `dist/index.js`.
 | **PCE version discovery** | Uses the unauthenticated GitHub API (60 requests/hour per IP). If exceeded, ROSA falls back to its built-in version list. | Nothing required; `sap_list_versions` may lag behind a brand-new PCE release. |
 | **Rate limiting** (`MCP_RATE_LIMIT`, `API_RATE_LIMIT`) | In-memory, so counted **per instance**, not globally. | Use [Vercel Firewall rate limiting](https://vercel.com/docs/vercel-firewall/vercel-waf/rate-limiting) for a real global limit. |
 | **XSUAA** | Not available (no `VCAP_SERVICES` outside Cloud Foundry). | Use OIDC or API keys. |
+| **Deployment Protection** | Vercel teams protect `*.vercel.app` URLs with *Vercel Authentication* by default: MCP clients and `curl` get a Vercel login page instead of ROSA. | For a public instance, add a custom domain (not protected by the default setting) or turn off *Vercel Authentication* in Settings → Deployment Protection. For a private one, keep it and use OIDC or API keys rather than Vercel's login. |
 | **Node.js version** | Vercel takes the version from `engines.node` in `package.json` (it overrides Project Settings). `^22 \|\| ^24` resolves to Node.js 24, the newest major every runtime dependency supports. | Change `engines.node` to move to another major. |
 
 **Plans.** The Hobby plan is free but limited to non-commercial use; use Pro
