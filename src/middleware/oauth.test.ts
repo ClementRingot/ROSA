@@ -22,7 +22,7 @@ vi.mock("@arc-mcp/xsuaa-auth", () => ({
 }));
 
 // Dynamic import so the mock is in place before the module loads
-const { configureAuth } = await import("./oauth.js");
+const { configureAuth, parseApiKeys } = await import("./oauth.js");
 
 // Minimal Express app mock
 function createMockApp(): any {
@@ -146,7 +146,7 @@ describe("configureAuth", () => {
   // API keys
   // -----------------------------------------------------------------------
 
-  it("passes API_KEYS to setupHttpAuth when set", () => {
+  it("passes each API_KEYS entry to setupHttpAuth as its own key", () => {
     process.env.OAUTH_ISSUER = "https://auth.example.com";
     process.env.OAUTH_AUDIENCE = "https://mcp.example.com";
     process.env.API_KEYS = "mykey:admin,otherkey:viewer";
@@ -155,7 +155,40 @@ describe("configureAuth", () => {
     configureAuth(app, 3001);
 
     const options = mockSetupHttpAuth.mock.calls[0][1];
-    expect(options.apiKeys).toBe("mykey:admin,otherkey:viewer");
+    expect(options.apiKeys).toEqual([
+      { key: "mykey", clientId: "api-key:admin" },
+      { key: "otherkey", clientId: "api-key:viewer" },
+    ]);
+  });
+
+  it("protects the instance with API keys alone (no OIDC / XSUAA)", () => {
+    delete process.env.OAUTH_ISSUER;
+    delete process.env.OAUTH_AUDIENCE;
+    process.env.API_KEYS = "ci-key:viewer";
+
+    const app = createMockApp();
+    const { middleware, mode } = configureAuth(app, 3001);
+
+    expect(mode).toBe("api-keys");
+    expect(middleware).toBeDefined();
+    expect(mockSetupHttpAuth).toHaveBeenCalledOnce();
+    const options = mockSetupHttpAuth.mock.calls[0][1];
+    expect(options.apiKeys).toEqual([{ key: "ci-key", clientId: "api-key:viewer" }]);
+    expect(options.oidc).toBeUndefined();
+    expect(options.xsuaa).toBeUndefined();
+  });
+
+  it("stays public when API_KEYS is blank", () => {
+    delete process.env.OAUTH_ISSUER;
+    delete process.env.OAUTH_AUDIENCE;
+    process.env.API_KEYS = "  ";
+
+    const app = createMockApp();
+    const { middleware, mode } = configureAuth(app, 3001);
+
+    expect(mode).toBe("public");
+    expect(middleware).toBeUndefined();
+    expect(mockSetupHttpAuth).not.toHaveBeenCalled();
   });
 
   // -----------------------------------------------------------------------
@@ -215,5 +248,26 @@ describe("configureAuth", () => {
     configureAuth(app, 9090);
 
     expect(mockResolveAppUrl).toHaveBeenCalledWith(process.env, { port: 9090 });
+  });
+});
+
+describe("parseApiKeys", () => {
+  it("splits key:profile pairs", () => {
+    expect(parseApiKeys("a:viewer, b:admin")).toEqual([
+      { key: "a", clientId: "api-key:viewer" },
+      { key: "b", clientId: "api-key:admin" },
+    ]);
+  });
+
+  it("accepts bare keys and keys containing a colon", () => {
+    expect(parseApiKeys("bare,x:y:admin")).toEqual([
+      { key: "bare", clientId: "api-key" },
+      { key: "x:y", clientId: "api-key:admin" },
+    ]);
+  });
+
+  it("ignores blank entries", () => {
+    expect(parseApiKeys(" , ,")).toEqual([]);
+    expect(parseApiKeys(":viewer")).toEqual([{ key: ":viewer", clientId: "api-key" }]);
   });
 });

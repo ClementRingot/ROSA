@@ -1,9 +1,11 @@
 // ============================================================================
-// Authentication middleware — config-driven, supports 3 auth modes:
+// Authentication middleware — config-driven, supports 4 auth modes:
 //
 // 1. XSUAA (BTP Cloud Foundry) — auto-detected from VCAP_SERVICES
 // 2. Generic OIDC (Docker private) — activated by OAUTH_ISSUER env var
-// 3. No auth (public) — when neither is configured
+// 3. API keys only — activated by API_KEYS when neither of the above is set
+//    (API_KEYS also layers on top of XSUAA / OIDC)
+// 4. No auth (public) — when none is configured
 //
 // Uses @arc-mcp/xsuaa-auth for all auth wiring (XSUAA OAuth proxy, OIDC
 // verifier, chained token verification, MCP auth router).
@@ -11,6 +13,7 @@
 
 import type { Express, RequestHandler } from "express";
 import {
+  type ApiKeyEntry,
   type AuthOptions,
   loadXsuaaCredentials,
   resolveAppUrl,
@@ -39,6 +42,7 @@ const logger = {
 type AuthMode =
   | { kind: "xsuaa" }
   | { kind: "oidc"; issuer: string; audience: string }
+  | { kind: "api-keys" }
   | { kind: "none" };
 
 function detectAuthMode(): AuthMode {
@@ -62,8 +66,38 @@ function detectAuthMode(): AuthMode {
     return { kind: "oidc", issuer, audience };
   }
 
-  // 3. No auth — public mode
+  // 3. API keys only — every /mcp and /api call needs a key
+  if (parseApiKeys(process.env.API_KEYS ?? "").length > 0) {
+    return { kind: "api-keys" };
+  }
+
+  // 4. No auth — public mode
   return { kind: "none" };
+}
+
+// ---------------------------------------------------------------------------
+// API keys
+// ---------------------------------------------------------------------------
+
+/**
+ * Parse API_KEYS (`key:profile,key2:profile2`, or bare `key`) into entries.
+ * Passing the raw string to @arc-mcp/xsuaa-auth would make the whole string
+ * a single key. ROSA has no scopes: the profile only labels the caller
+ * (clientId `api-key:<profile>`) in logs.
+ */
+export function parseApiKeys(raw: string): ApiKeyEntry[] {
+  return raw
+    .split(",")
+    .map((part) => part.trim())
+    .filter((part) => part.length > 0)
+    .map((part) => {
+      const sep = part.lastIndexOf(":");
+      if (sep <= 0) return { key: part, clientId: "api-key" };
+      const key = part.slice(0, sep).trim();
+      const profile = part.slice(sep + 1).trim();
+      return { key, clientId: profile ? `api-key:${profile}` : "api-key" };
+    })
+    .filter((entry) => entry.key.length > 0);
 }
 
 // ---------------------------------------------------------------------------
@@ -126,11 +160,11 @@ export function configureAuth(
     console.error(`  Audience: ${authMode.audience}`);
   }
 
-  // API keys (works alongside XSUAA or OIDC)
-  const apiKeys = process.env.API_KEYS;
-  if (apiKeys) {
+  // API keys (alone, or alongside XSUAA / OIDC)
+  const apiKeys = parseApiKeys(process.env.API_KEYS ?? "");
+  if (apiKeys.length > 0) {
     options.apiKeys = apiKeys;
-    console.error("[ROSA] API key auth enabled");
+    console.error(`[ROSA] API key auth enabled (${apiKeys.length} key(s))`);
   }
 
   // CORS origins (for browser-based MCP clients)

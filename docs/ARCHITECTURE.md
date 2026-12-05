@@ -40,21 +40,22 @@ TRANSPORT=http PORT=3000 node dist/index.js   # equivalent via env
 ## Authentication modes
 
 Authentication applies to the **HTTP transport only** and is auto-detected from
-the environment at startup. Detection priority: **XSUAA → OIDC → public**;
-**API keys** layer on top of any mode.
+the environment at startup. Detection priority: **XSUAA → OIDC → API keys →
+public**; API keys also layer on top of XSUAA or OIDC.
 
 | Mode | Trigger | Typical use |
 | --- | --- | --- |
 | **Public** | No auth env vars set | Local dev, public read-only instances, behind a VPN |
 | **OIDC / OAuth 2.1** | `OAUTH_ISSUER` + `OAUTH_AUDIENCE` | Self-hosted private (Keycloak, Entra ID, Auth0, Okta, Google) |
 | **XSUAA** | `VCAP_SERVICES` contains an `xsuaa` binding | SAP BTP Cloud Foundry |
-| **API keys** | `API_KEYS` set (alongside any mode) | Scripts / CI that can't do OAuth |
+| **API keys** | `API_KEYS` set — alone, or alongside OIDC / XSUAA | Private instance for scripts / CI that can't do OAuth |
 
 ```
 1. VCAP_SERVICES has an xsuaa binding?  → XSUAA mode
 2. OAUTH_ISSUER set?                     → OIDC mode
-3. Neither?                              → Public mode
-   (+ API_KEYS may be added to any of the above)
+3. API_KEYS set?                         → API-keys mode (every call needs a key)
+4. None of these?                        → Public mode
+   (+ API_KEYS may be added to XSUAA or OIDC)
 ```
 
 ### Public
@@ -97,7 +98,9 @@ XSUAA client-credentials token — see
 
 ### API keys
 
-Layer on top of any mode for non-interactive callers:
+On their own they make a private instance; with XSUAA or OIDC they add a
+way in for non-interactive callers. Each comma-separated `key:profile` entry is
+a separate key — callers send only the key:
 
 ```bash
 API_KEYS="ci-key:viewer,admin-key:admin"

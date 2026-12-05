@@ -157,7 +157,7 @@ authentication modes from the environment — **public**, **OIDC / OAuth 2.1**,
 | Public | no auth env vars |
 | OIDC / OAuth 2.1 | `OAUTH_ISSUER` + `OAUTH_AUDIENCE` |
 | XSUAA | `VCAP_SERVICES` xsuaa binding (SAP BTP) |
-| API keys | `API_KEYS` (alongside any mode) |
+| API keys | `API_KEYS` (alone, or alongside OIDC / XSUAA) |
 
 How transports, auth auto-detection, the auth × deployment matrix, and the
 system diagram work: **[docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md)**.

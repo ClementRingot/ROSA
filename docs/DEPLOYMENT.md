@@ -431,7 +431,7 @@ and `--port <n>` (⇔ `PORT`).
 | --- | --- | --- |
 | `OAUTH_ISSUER` | OIDC | Authorization Server issuer URL. Setting it activates OIDC. |
 | `OAUTH_AUDIENCE` | OIDC | Expected `aud` claim. **Required** when `OAUTH_ISSUER` is set. |
-| `API_KEYS` | Any | `key:profile,key2:profile2`. Works alongside OIDC/XSUAA. |
+| `API_KEYS` | Any | `key:profile,key2:profile2`; callers send `Authorization: Bearer <key>` (the key only). Alone it makes the instance private; it also works alongside OIDC/XSUAA. |
 | `VCAP_SERVICES` | XSUAA | Auto-injected by CF; an `xsuaa` binding activates XSUAA. |
 | `DCR_SIGNING_SECRET` | XSUAA | Stable DCR + state-codec secret (`openssl rand -base64 48`). Without it, clients must re-register after each restart. |
 | `OAUTH_DCR_TTL_SECONDS` | XSUAA | DCR client lifetime in seconds. `0` = never expire. Default 2592000 (30d). |
