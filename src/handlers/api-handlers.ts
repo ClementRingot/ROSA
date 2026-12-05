@@ -399,12 +399,13 @@ export function objectNotFoundMessage(params: {
     );
   }
 
-  // Private cloud / on-premise: handleGetObjectDetails always looks in the
-  // Classic API list (Level B) before giving up, and Level D (noAPI) objects
-  // are listed in the release file, so an object that is in neither is Level C.
+  // Private cloud / on-premise: handleGetObjectDetails always looks in SAP's
+  // classification file before giving up. That file holds both the Classic
+  // APIs (Level B) and the noAPI objects (Level D), so an object that is in
+  // neither it nor the release file is Level C.
   return (
     `${obj} is not listed in the Cloudification Repository for ${system_type} (version: ${version}) ` +
-    `nor in the Classic API list: it is Level C (internal, not released and not a Classic API), ` +
+    `nor in the Classic API classifications: it is Level C (internal: not released, not a Classic API, not marked noAPI), ` +
     `provided the name is right. ` +
     alternatives
   );
@@ -434,7 +435,8 @@ export async function handleGetObjectDetails(params: {
   let obj = lookup(await getStore(system_type, version, clean_core_level));
 
   // On private cloud / on-premise, an object missing from the release file may
-  // still be a Classic API (Level B): look there before calling it Level C,
+  // still be in the classification file, as a Classic API (Level B) or a noAPI
+  // object (Level D): look there before calling it Level C,
   // whatever level the caller asked for.
   if (!obj && unlistedLevel(system_type) && !needsClassicApis(clean_core_level, system_type)) {
     obj = lookup(await getStore(system_type, version, "B"));

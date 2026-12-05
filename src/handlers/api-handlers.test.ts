@@ -12,9 +12,10 @@ vi.mock("../services/data-loader.js", async (importOriginal) => {
     { tadirObject: "DDLS", tadirObjName: "I_PRODUCT", objectType: "DDLS", objectKey: "I_PRODUCT", state: "released" },
     "released",
   );
+  // noAPI (Level D) objects live in the Classic API classification file, not in the release file
   const noApi = actual.normalizeEntry(
-    { tadirObject: "TABL", tadirObjName: "VBUK", objectType: "TABL", objectKey: "VBUK", state: "noAPI" },
-    "released",
+    { tadirObject: "CLAS", tadirObjName: "CF_RECN_CONTRACT", objectType: "CLAS", objectKey: "CF_RECN_CONTRACT", state: "noAPI" },
+    "classicApi",
   );
   const classic = actual.normalizeEntry(
     { tadirObject: "FUNC", tadirObjName: "BAPI_PO_CREATE1", objectType: "FUNC", objectKey: "BAPI_PO_CREATE1", state: "classicAPI" },
@@ -23,7 +24,7 @@ vi.mock("../services/data-loader.js", async (importOriginal) => {
   return {
     ...actual,
     loadData: async (_system: string, _version: string, includeClassic: boolean) =>
-      actual.buildStore(includeClassic ? [released, noApi, classic] : [released, noApi], "mock"),
+      actual.buildStore(includeClassic ? [released, classic, noApi] : [released], "mock"),
   };
 });
 
@@ -61,7 +62,7 @@ describe("objectNotFoundMessage", () => {
     for (const clean_core_level of ["A", "B", "D"] as const) {
       const msg = objectNotFoundMessage({ ...base, system_type, clean_core_level, version: "2023_3" });
       expect(msg).toContain(`${system_type} (version: 2023_3)`);
-      expect(msg).toContain("nor in the Classic API list");
+      expect(msg).toContain("nor in the Classic API classifications");
       expect(msg).toContain("it is Level C");
       expect(msg).not.toContain("Level D");
       expect(msg).not.toContain("were not checked");
@@ -81,8 +82,8 @@ describe("handleGetObjectDetails on private cloud / on-premise", () => {
     }
   });
 
-  it("still finds a listed noAPI object as Level D", async () => {
-    const r = await handleGetObjectDetails({ ...params, object_type: "TABL", object_name: "VBUK", clean_core_level: "A" });
+  it("finds a noAPI object (Level D, in the classification file) even when asked at level A", async () => {
+    const r = await handleGetObjectDetails({ ...params, object_type: "CLAS", object_name: "CF_RECN_CONTRACT", clean_core_level: "A" });
     expect(r.found).toBe(true);
     if (r.found) expect(r.object.cleanCoreLevel).toBe("D");
   });
