@@ -1,5 +1,36 @@
 # Changelog
 
+## 1.15.0
+
+### Minor Changes
+
+- cf2c6c0: Public instances now send `Cache-Control: public, max-age=0, s-maxage=3600,
+  stale-while-revalidate=86400` on successful `/api/*` GET responses, so a CDN
+  (Vercel, a reverse proxy) serves repeated REST calls without invoking ROSA.
+  Tune with `API_CACHE_SECONDS` (`0` disables). Never sent when OIDC or XSUAA
+  authentication is enabled; errors are never marked cacheable.
+- 2232ff4: Deploy ROSA on Vercel: a root `server.ts` exports the Express app for Vercel's
+  zero-config Express support (see `docs/DEPLOYMENT.md` → Vercel). The HTTP app is
+  now built by `src/http-app.ts` (no behaviour change for npm, Docker, binaries or
+  BTP). The `/mcp` endpoint now creates one MCP server per request, so concurrent
+  requests no longer fail with "Already connected to a transport".
+  
+  `engines.node` is now `^22 || ^24` (was `>=22`), matching the Node.js majors the
+  runtime dependencies support (`@sap/xsenv`); on Vercel it pins Node.js 24.
+
+### Patch Changes
+
+- b31ec85: Fix `API_KEYS` authentication:
+  
+  - **`API_KEYS` alone now protects the instance.** Without OIDC or XSUAA, ROSA
+    used to start in public mode and ignore the keys, leaving `/mcp` and `/api`
+    open. It now starts in `api-keys` mode and requires a key on every call.
+  - **Each `key:profile` entry is now its own key.** The variable was passed
+    through as one string, so `API_KEYS="ci-key:viewer,admin-key:admin"` only
+    accepted the literal token `ci-key:viewer,admin-key:admin`. Callers now send
+    just the key (`Authorization: Bearer ci-key`); a client that worked around the
+    bug by sending the whole string must switch to the key alone.
+
 ## 1.14.2
 
 ### Patch Changes
