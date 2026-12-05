@@ -227,25 +227,39 @@ server with auto-detected XSUAA auth; they differ in what you push.
 
 | | **npm wrapper** ([`deploy/btp-npm/`](../deploy/btp-npm/)) | **MTA from source** |
 | --- | --- | --- |
-| What you push | manifest + tiny `package.json` | the full repo (or built MTA archive) |
+| What you push | manifest + tiny `package.json` (+ lockfile) | the full repo (or built MTA archive) |
 | Staging | buildpack runs `npm install @rosa-mcp/server` | buildpack build + `mbt build` |
 | Push size / speed | tiny / fast | large / slower |
 | Patch the code | ✖ (consumes published npm) | ✅ |
-| Managed XSUAA service | manual `cf create-service` + bind | ✅ automatic (MTA resource) |
-| Best for | fast, reproducible deploys of a released version | development, XSUAA out of the box |
+| Managed XSUAA service | `./deploy-xsuaa.sh` (or manual `cf create-service` + bind) | ✅ automatic (MTA resource) |
+| Best for | fast deploys of a released version (reproducible with a lockfile) | development, XSUAA out of the box |
 
 ### Path A — npm wrapper (lightweight)
 
 ```bash
 cd deploy/btp-npm
+npm install --package-lock-only   # recommended: pin the full dependency tree
 cf push
 ```
 
 The Node.js buildpack installs `@rosa-mcp/server` from npm and starts it in
-HTTP mode. Bump the pinned version in `deploy/btp-npm/package.json` and
-`cf push` again to upgrade. For XSUAA, pre-create the service and bind it (see
-the commented block in `deploy/btp-npm/manifest.yml`). Full notes:
-[`deploy/btp-npm/README.md`](../deploy/btp-npm/README.md).
+HTTP mode. The lockfile makes staging install exactly the tree you resolved;
+without it, transitive dependency ranges are resolved again at each staging. To
+upgrade, bump the pinned version in `deploy/btp-npm/package.json`, regenerate
+the lockfile and `cf push` again. Staging must reach `registry.npmjs.org` (or an
+internal registry set in `.npmrc`).
+
+For XSUAA, run the folder's script instead of `cf push`:
+
+```bash
+./deploy-xsuaa.sh
+```
+
+It pushes the app, derives the exact `https://<app-route>/oauth/callback` from
+its route, creates (or updates) the `rosa-xsuaa` service from the folder's own
+`xs-security.json`, binds it, generates a `DCR_SIGNING_SECRET` once, then starts
+the app. Needs bash, the cf CLI v8+, node and openssl; set `PUBLIC_URL` for a
+custom domain. Manual steps and settings: [`deploy/btp-npm/README.md`](../deploy/btp-npm/README.md).
 
 ### Path B — MTA from source (XSUAA managed)
 
@@ -498,7 +512,7 @@ cf ssh rosa -c "curl -s http://localhost:8080/health"
 - **XSUAA service creation fails** — `xsappname` conflicts with another app in
   the subaccount; override it in an MTA extension (`config.xsappname`).
 - **"No XSUAA binding found"** — `cf env rosa | grep -A5 xsuaa`; if empty,
-  redeploy with `cf deploy` (not `cf push`).
+  redeploy with `cf deploy` (MTA) or `./deploy-xsuaa.sh` (npm wrapper), not a plain `cf push`.
 - **Health check fails** — CF uses `PORT` (usually 8080), not 3001; test with
   `cf ssh rosa -c "curl -s http://localhost:8080/health"`.
 
