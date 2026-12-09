@@ -6,7 +6,7 @@
       "source": "/",
       "has": [{ "type": "host", "value": "rosa.abaper.app" }],
       "destination": "https://abaper.app/products/rosa/",
-      "permanent": false
+      "permanent": true
     }
   ]
 }
