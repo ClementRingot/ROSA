@@ -1,4 +1,12 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "framework": "express"
+  "framework": "express",
+  "redirects": [
+    {
+      "source": "/",
+      "has": [{ "type": "host", "value": "rosa.abaper.app" }],
+      "destination": "https://abaper.app/products/rosa/",
+      "permanent": false
+    }
+  ]
 }
