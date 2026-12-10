@@ -387,9 +387,12 @@ zero-config Express support. Nothing to configure beyond importing the repo:
 1. **Import the repository** in Vercel (New Project → Git repository), or
    click the *Deploy with Vercel* button in the README to clone and deploy it in
    one step. The framework preset is pinned to **Express** by `vercel.json`.
-   `vercel.json` also redirects the bare root of the public instance
-   (`https://rosa.abaper.app/`) to the product page; the rule matches that host
-   only, so a fork deployed elsewhere keeps its own `/`.
+   On the public instance, `vercel.json` also serves the ROSA website
+   (`https://rosa.abaper.app/`, `/docs/…`, `/llms.txt`), built in the
+   [Abaper repository](https://github.com/ClementRingot/Abaper/tree/main/product-sites),
+   by rewriting those paths to it; `/mcp`, `/api/*` and `/health` stay on this
+   app. The rules match that host only, so a fork deployed elsewhere keeps its
+   own `/`.
 2. Keep the defaults: build command `npm run build`, no output directory.
 3. *(Optional)* add `OAUTH_ISSUER` + `OAUTH_AUDIENCE` and/or `API_KEYS` as
    environment variables to make the instance private.
