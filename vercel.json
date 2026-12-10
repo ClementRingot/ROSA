@@ -23,6 +23,16 @@
       "destination": "https://rosa-site-clemrngt.vercel.app/docs/:path*"
     },
     {
+      "source": "/feedback/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "rosa.abaper.app"
+        }
+      ],
+      "destination": "https://rosa-site-clemrngt.vercel.app/feedback/:path*"
+    },
+    {
       "source": "/_astro/:path*",
       "has": [
         {

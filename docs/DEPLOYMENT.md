@@ -388,7 +388,7 @@ zero-config Express support. Nothing to configure beyond importing the repo:
    click the *Deploy with Vercel* button in the README to clone and deploy it in
    one step. The framework preset is pinned to **Express** by `vercel.json`.
    On the public instance, `vercel.json` also serves the ROSA website
-   (`https://rosa.abaper.app/`, `/docs/…`, `/llms.txt`), built in the
+   (`https://rosa.abaper.app/`, `/docs/…`, `/feedback/`, `/llms.txt`), built in the
    [Abaper repository](https://github.com/ClementRingot/Abaper/tree/main/product-sites),
    by rewriting those paths to it; `/mcp`, `/api/*` and `/health` stay on this
    app. The rules match that host only, so a fork deployed elsewhere keeps its
