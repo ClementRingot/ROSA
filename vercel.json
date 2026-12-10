@@ -7,7 +7,7 @@
       "has": [
         {
           "type": "host",
-          "value": "^(rosa\\.abaper\\.app|rosa-git-claude-kind-cori-bg7cup-clemrngt\\.vercel\\.app)$"
+          "value": "^rosa\\.abaper\\.app$"
         }
       ],
       "dest": "https://rosa-site-clemrngt.vercel.app/"
@@ -17,7 +17,7 @@
       "has": [
         {
           "type": "host",
-          "value": "^(rosa\\.abaper\\.app|rosa-git-claude-kind-cori-bg7cup-clemrngt\\.vercel\\.app)$"
+          "value": "^rosa\\.abaper\\.app$"
         }
       ],
       "dest": "https://rosa-site-clemrngt.vercel.app/$1$2"
@@ -27,7 +27,7 @@
       "has": [
         {
           "type": "host",
-          "value": "^(rosa\\.abaper\\.app|rosa-git-claude-kind-cori-bg7cup-clemrngt\\.vercel\\.app)$"
+          "value": "^rosa\\.abaper\\.app$"
         }
       ],
       "dest": "https://rosa-site-clemrngt.vercel.app/$1"
