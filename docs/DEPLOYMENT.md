@@ -390,7 +390,8 @@ zero-config Express support. Nothing to configure beyond importing the repo:
    On the public instance, `vercel.json` also serves the ROSA website
    (`https://rosa.abaper.app/`, `/docs/…`, `/feedback/`, `/llms.txt`), built in the
    [Abaper repository](https://github.com/ClementRingot/Abaper/tree/main/product-sites),
-   by rewriting those paths to it; `/mcp`, `/api/*` and `/health` stay on this
+   by routing those paths to it (`routes`, which apply before the Express
+   function: `rewrites` would not); `/mcp`, `/api/*` and `/health` stay on this
    app. The rules match that host only, so a fork deployed elsewhere keeps its
    own `/`.
 2. Keep the defaults: build command `npm run build`, no output directory.

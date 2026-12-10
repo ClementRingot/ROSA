@@ -1,56 +1,36 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "express",
-  "rewrites": [
+  "routes": [
     {
-      "source": "/",
+      "src": "^/$",
       "has": [
         {
           "type": "host",
-          "value": "rosa.abaper.app"
+          "value": "^rosa\\.abaper\\.app$"
         }
       ],
-      "destination": "https://rosa-site-clemrngt.vercel.app/"
+      "dest": "https://rosa-site-clemrngt.vercel.app/"
     },
     {
-      "source": "/docs/:path*",
+      "src": "^/(docs|feedback|_astro)(/.*)?$",
       "has": [
         {
           "type": "host",
-          "value": "rosa.abaper.app"
+          "value": "^rosa\\.abaper\\.app$"
         }
       ],
-      "destination": "https://rosa-site-clemrngt.vercel.app/docs/:path*"
+      "dest": "https://rosa-site-clemrngt.vercel.app/$1$2"
     },
     {
-      "source": "/feedback/:path*",
+      "src": "^/(llms\\.txt|llms-full\\.txt|robots\\.txt|sitemap-index\\.xml|sitemap-0\\.xml)$",
       "has": [
         {
           "type": "host",
-          "value": "rosa.abaper.app"
+          "value": "^rosa\\.abaper\\.app$"
         }
       ],
-      "destination": "https://rosa-site-clemrngt.vercel.app/feedback/:path*"
-    },
-    {
-      "source": "/_astro/:path*",
-      "has": [
-        {
-          "type": "host",
-          "value": "rosa.abaper.app"
-        }
-      ],
-      "destination": "https://rosa-site-clemrngt.vercel.app/_astro/:path*"
-    },
-    {
-      "source": "/:file(llms\\.txt|llms-full\\.txt|robots\\.txt|sitemap-index\\.xml|sitemap-0\\.xml)",
-      "has": [
-        {
-          "type": "host",
-          "value": "rosa.abaper.app"
-        }
-      ],
-      "destination": "https://rosa-site-clemrngt.vercel.app/:file"
+      "dest": "https://rosa-site-clemrngt.vercel.app/$1"
     }
   ]
 }
