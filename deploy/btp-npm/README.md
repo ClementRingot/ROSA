@@ -1,4 +1,4 @@
-# npm-based Cloud Foundry / SAP BTP deployment
+# npm-based Cloud Foundry / SAP BAIP deployment
 
 Deploy ROSA to Cloud Foundry **without cloning the repo or building anything
 locally**. This folder is a thin wrapper: it declares a pinned dependency on
@@ -64,7 +64,7 @@ cf push
 - **OIDC**: set `OAUTH_ISSUER` + `OAUTH_AUDIENCE` (see `manifest.yml`).
 - **API keys**: `cf set-env rosa API_KEYS "ci-key:viewer"` then `cf restage rosa`.
   Works alone or alongside OIDC/XSUAA.
-- **XSUAA** (SAP BTP): one command, from this folder (bash, cf CLI v8+, node,
+- **XSUAA** (SAP BAIP): one command, from this folder (bash, cf CLI v8+, node,
   openssl; logged in and targeted):
 
   ```bash

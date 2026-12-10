@@ -17,7 +17,7 @@ body:
         - "REST API (/api/*)"
         - "Public instance rosa.abaper.app"
         - "Data: released objects, Clean Core levels, successors"
-        - "Self-hosting (npm, Docker, executable, Vercel, SAP BTP)"
+        - "Self-hosting (npm, Docker, executable, Vercel, SAP BAIP)"
         - "Authentication (OIDC, XSUAA, API keys)"
         - "Agent skill (SKILL.md)"
         - "Documentation / website"
@@ -54,4 +54,4 @@ body:
     attributes:
       label: Environment
       description: How you run it and where.
-      placeholder: "Public instance from Claude Code, Docker on Linux, SAP BTP Cloud Foundry…"
+      placeholder: "Public instance from Claude Code, Docker on Linux, SAP BAIP Cloud Foundry…"

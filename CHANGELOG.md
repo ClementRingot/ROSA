@@ -16,8 +16,8 @@
 
 ### Patch Changes
 
-- 1c8a63e: Clearer object details. The `source` field no longer reads "Released APIs (Tier 1)" for objects that are not released: it names the SAP file instead (`SAP Cloudification Repository (object release info)` or `(Classic API classifications)`). The "not found" message now depends on the system type: for `btp` it says BTP ABAP Environment has no S/4HANA application objects and points to `public_cloud`; for `public_cloud` it says the object is not released and has no published successor. The `system_type` descriptions no longer claim `public_cloud` and `btp` hold Level A objects only.
-- b28cd5c: On `private_cloud` and `on_premise`, an object is now classified by where it is listed: a Classic API is Level B, an object marked noAPI ("not to be used") is Level D, and an object listed nowhere is Level C. `sap_get_object_details` always looks in SAP's classification file (Classic APIs and noAPI objects) before giving up, whatever `clean_core_level` was asked (BAPI_PO_CREATE1 queried at level A used to come back "not found"; it now comes back as Level B). The not-found message says Level C instead of "Level C or Level D", since Level D (noAPI) objects are listed in the classification file. `sap_check_clean_core_compliance` gives unlisted objects `cleanCoreLevel: "C"` on these systems. Public cloud and BTP are unchanged: there, an unlisted object is simply not available for ABAP Cloud.
+- 1c8a63e: Clearer object details. The `source` field no longer reads "Released APIs (Tier 1)" for objects that are not released: it names the SAP file instead (`SAP Cloudification Repository (object release info)` or `(Classic API classifications)`). The "not found" message now depends on the system type: for `btp` it says SAP BAIP, ABAP Environment has no S/4HANA application objects and points to `public_cloud`; for `public_cloud` it says the object is not released and has no published successor. The `system_type` descriptions no longer claim `public_cloud` and `btp` hold Level A objects only.
+- b28cd5c: On `private_cloud` and `on_premise`, an object is now classified by where it is listed: a Classic API is Level B, an object marked noAPI ("not to be used") is Level D, and an object listed nowhere is Level C. `sap_get_object_details` always looks in SAP's classification file (Classic APIs and noAPI objects) before giving up, whatever `clean_core_level` was asked (BAPI_PO_CREATE1 queried at level A used to come back "not found"; it now comes back as Level B). The not-found message says Level C instead of "Level C or Level D", since Level D (noAPI) objects are listed in the classification file. `sap_check_clean_core_compliance` gives unlisted objects `cleanCoreLevel: "C"` on these systems. SAP Cloud ERP Public and SAP BAIP are unchanged: there, an unlisted object is simply not available for ABAP Cloud.
 
 ## 1.15.0
 
@@ -31,7 +31,7 @@
 - 2232ff4: Deploy ROSA on Vercel: a root `server.ts` exports the Express app for Vercel's
   zero-config Express support (see `docs/DEPLOYMENT.md` → Vercel). The HTTP app is
   now built by `src/http-app.ts` (no behaviour change for npm, Docker, binaries or
-  BTP). The `/mcp` endpoint now creates one MCP server per request, so concurrent
+  SAP BAIP). The `/mcp` endpoint now creates one MCP server per request, so concurrent
   requests no longer fail with "Already connected to a transport".
   
   `engines.node` is now `^22 || ^24` (was `>=22`), matching the Node.js majors the
@@ -108,8 +108,8 @@ From the next release onward, entries are maintained automatically by
 
 ### Features
 
-* add Docker, BTP/MTA deployment, OAuth 2.1 auth, and documentation ([#4](https://github.com/ClementRingot/ROSA/issues/4)) ([da9a577](https://github.com/ClementRingot/ROSA/commit/da9a5778707369bc46d50c9e815e566c93a48fdc))
-* add npm-based Cloud Foundry / BTP deployment wrapper ([b5fae0d](https://github.com/ClementRingot/ROSA/commit/b5fae0d21d92346e4d77a65f7497a72d348cf98f))
+* add Docker, SAP BAIP/MTA deployment, OAuth 2.1 auth, and documentation ([#4](https://github.com/ClementRingot/ROSA/issues/4)) ([da9a577](https://github.com/ClementRingot/ROSA/commit/da9a5778707369bc46d50c9e815e566c93a48fdc))
+* add npm-based Cloud Foundry / SAP BAIP deployment wrapper ([b5fae0d](https://github.com/ClementRingot/ROSA/commit/b5fae0d21d92346e4d77a65f7497a72d348cf98f))
 * rebrand to ROSA and ship as scoped npm package @clementringot/rosa ([51d4beb](https://github.com/ClementRingot/ROSA/commit/51d4bebb60000ab462bf1ce9eb37a61a33747d5e))
 * ROSA rebrand, npm package, unified release pipeline & docs overhaul ([2ff6ca4](https://github.com/ClementRingot/ROSA/commit/2ff6ca49a838e06bb47af9b6f8c3855684e0a8b8))
 
@@ -126,7 +126,7 @@ From the next release onward, entries are maintained automatically by
   Publishing + GitHub Packages), the Docker image, and native executables with
   `SHA256SUMS.txt`, gated by an anti-drift version check.
 - **Release train** via release-please, with version sync for `mta.yaml`.
-- **npm-based Cloud Foundry / BTP deployment** wrapper (`deploy/btp-npm/`).
+- **npm-based Cloud Foundry / SAP BAIP deployment** wrapper (`deploy/btp-npm/`).
 - **`scripts/sync-version.js`** wired to the npm `version` hook.
 - **Self-hosted REST skill template** (`skills/rosa-global/`) with a
   configurable `ROSA_BASE_URL`, alongside the turnkey public skill

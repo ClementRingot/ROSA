@@ -133,7 +133,7 @@ GET /api/object?object_type=TABL&object_name=MARA
 ```json
 {
   "found": false,
-  "message": "TABL ZTEST is not listed in the Cloudification Repository for S/4HANA Cloud Public Edition: it is not released for ABAP Cloud development..."
+  "message": "TABL ZTEST is not listed in the Cloudification Repository for SAP Cloud ERP Public: it is not released for ABAP Cloud development..."
 }
 ```
 
@@ -350,7 +350,7 @@ Given a list of objects used in custom code:
 
 ### How to interpret results
 
-- **cleanCoreLevel**: The most important field. `A` = safe for ABAP Cloud. `B` = classic, OK for private cloud. `C`/`D` = avoid.
+- **cleanCoreLevel**: The most important field. `A` = safe for ABAP Cloud. `B` = classic, OK for SAP Cloud ERP Private. `C`/`D` = avoid.
 - **state**: `released` is best. `deprecated` means use the successor. `classicAPI` is Level B.
 - **relevance**: 0-100 score relative to the best match. Use this to rank results when presenting to the user or agent.
 - **successor**: When present, always mention the successor. It's the recommended replacement.

@@ -44,7 +44,7 @@ describe("objectNotFoundMessage", () => {
   it("btp: says S/4HANA application objects are absent and points to public_cloud", () => {
     const msg = objectNotFoundMessage({ ...base, system_type: "btp" });
     expect(msg).toContain("TABL MARA is not listed");
-    expect(msg).toContain("BTP ABAP Environment contains no S/4HANA application objects");
+    expect(msg).toContain("SAP BAIP, ABAP Environment contains no S/4HANA application objects");
     expect(msg).toContain("system_type 'public_cloud'");
     expect(msg).toContain("sap_search_objects");
     expect(msg).not.toContain("sap_find_successor");
