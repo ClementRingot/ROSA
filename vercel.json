@@ -10,7 +10,7 @@
           "value": "^rosa\\.abaper\\.app$"
         }
       ],
-      "dest": "https://rosa-site-clemrngt.vercel.app/"
+      "dest": "https://rosa-site.abaper.app/"
     },
     {
       "src": "^/(docs|feedback|_astro)(/.*)?$",
@@ -20,7 +20,7 @@
           "value": "^rosa\\.abaper\\.app$"
         }
       ],
-      "dest": "https://rosa-site-clemrngt.vercel.app/$1$2"
+      "dest": "https://rosa-site.abaper.app/$1$2"
     },
     {
       "src": "^/(llms\\.txt|llms-full\\.txt|robots\\.txt|sitemap-index\\.xml|sitemap-0\\.xml)$",
@@ -30,7 +30,7 @@
           "value": "^rosa\\.abaper\\.app$"
         }
       ],
-      "dest": "https://rosa-site-clemrngt.vercel.app/$1"
+      "dest": "https://rosa-site.abaper.app/$1"
     }
   ]
 }
