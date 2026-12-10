@@ -1,24 +1,24 @@
-# Classic Cloud Foundry (non-SAP BTP)
+# Classic Cloud Foundry (non-SAP BAIP)
 
 This guide covers deploying ROSA to a **standard, upstream Cloud Foundry
 foundation** — e.g. a self-managed CF, a Tanzu Application Service, or any
-provider that is *not* SAP BTP. The difference that matters: **there is no
+provider that is *not* SAP BAIP. The difference that matters: **there is no
 managed `xsuaa` service** and **no MultiApps (MTA) deploy-service**, so the
 XSUAA path does not apply. ROSA still runs unchanged, because its authentication
 is config-driven.
 
-> On SAP BTP Cloud Foundry, use the MTA / npm paths in
-> [DEPLOYMENT.md](./DEPLOYMENT.md#sap-btp-cloud-foundry-two-paths) instead.
+> On SAP BAIP Cloud Foundry, use the MTA / npm paths in
+> [DEPLOYMENT.md](./DEPLOYMENT.md#sap-baip-cloud-foundry-two-paths) instead.
 
 > ⚠️ **SAP Neo is not Cloud Foundry.** Neo uses a different runtime and
 > buildpacks and is end-of-life; none of this applies there.
 
-## What does *not* work outside SAP BTP
+## What does *not* work outside SAP BAIP
 
 | Feature | Why it's unavailable |
 | --- | --- |
-| `mta.yaml` + `cf deploy` | The MultiApps Controller / deploy-service is an SAP BTP add-on. |
-| Managed `xsuaa` service | XSUAA is an SAP BTP service; a generic CF marketplace doesn't offer it. |
+| `mta.yaml` + `cf deploy` | The MultiApps Controller / deploy-service is an SAP BAIP add-on. |
+| Managed `xsuaa` service | XSUAA is an SAP BAIP service; a generic CF marketplace doesn't offer it. |
 | `xs-security.json` binding | Only meaningful with the `xsuaa` service. |
 
 → Deploy with plain **`cf push -f manifest.yml`**.
@@ -106,4 +106,4 @@ Set the same auth env vars (`OAUTH_ISSUER`/`OAUTH_AUDIENCE`, `API_KEYS`) with
 - **Auth not taking effect** — env changes require `cf restage` (not just
   `cf restart`).
 - **Expecting XSUAA** — you can't get XSUAA here; use OIDC against the platform
-  UAA instead. XSUAA is BTP-only.
+  UAA instead. XSUAA is SAP BAIP-only.

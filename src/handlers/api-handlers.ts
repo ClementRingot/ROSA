@@ -383,9 +383,9 @@ export function objectNotFoundMessage(params: {
 
   if (system_type === "btp") {
     return (
-      `${obj} is not listed in the Cloudification Repository for BTP ABAP Environment, ` +
+      `${obj} is not listed in the Cloudification Repository for SAP BAIP, ABAP Environment, ` +
       `so it is not available for ABAP Cloud development there. ` +
-      `BTP ABAP Environment contains no S/4HANA application objects (tables, BAPIs, application CDS views): ` +
+      `SAP BAIP, ABAP Environment contains no S/4HANA application objects (tables, BAPIs, application CDS views): ` +
       `if this is an S/4HANA object, query again with system_type 'public_cloud' (or 'private_cloud' / 'on_premise'). ` +
       alternatives
     );
@@ -393,7 +393,7 @@ export function objectNotFoundMessage(params: {
 
   if (system_type === "public_cloud") {
     return (
-      `${obj} is not listed in the Cloudification Repository for S/4HANA Cloud Public Edition: ` +
+      `${obj} is not listed in the Cloudification Repository for SAP Cloud ERP Public (SAP S/4HANA Cloud Public Edition): ` +
       `it is not released for ABAP Cloud development, and SAP publishes no successor for it in this dataset. ` +
       alternatives
     );

@@ -12,9 +12,9 @@ export const SystemTypeSchema = z
   .default("public_cloud")
   .describe(
     "SAP system type. " +
-      "'public_cloud' = S/4HANA Cloud Public Edition (mostly Level A released objects, plus some not-to-be-released Level C objects listed with successors). " +
-      "'btp' = BTP ABAP Environment / Steampunk (same kinds of objects, separate dataset from public_cloud, no S/4HANA application objects). " +
-      "'private_cloud' = S/4HANA Cloud Private Edition (Levels A-D, version-specific files available). " +
+      "'public_cloud' = SAP Cloud ERP Public, i.e. SAP S/4HANA Cloud Public Edition (mostly Level A released objects, plus some not-to-be-released Level C objects listed with successors). " +
+      "'btp' = SAP BAIP, ABAP Environment / Steampunk (same kinds of objects, separate dataset from public_cloud, no S/4HANA application objects). " +
+      "'private_cloud' = SAP Cloud ERP Private, i.e. SAP S/4HANA Cloud Private Edition (Levels A-D, version-specific files available). " +
       "'on_premise' = S/4HANA on-premise (Levels A-D, version-specific files available). " +
       "Default: public_cloud."
   );

@@ -2,7 +2,7 @@
   "name": "rosa-btp-deploy",
   "version": "1.0.0",
   "private": true,
-  "description": "Thin Cloud Foundry / SAP BTP wrapper that runs @rosa-mcp/server straight from npm — no repo source or mbt build required.",
+  "description": "Thin Cloud Foundry / SAP BAIP wrapper that runs @rosa-mcp/server straight from npm — no repo source or mbt build required.",
   "engines": {
     "node": ">=22"
   },

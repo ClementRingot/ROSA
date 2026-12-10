@@ -123,8 +123,8 @@ export function registerTools(server: McpServer): void {
         `- Prefer singular forms: 'handling unit' not 'handling units' (plural 's' can reduce match accuracy)\n` +
         `- Keep queries to 2-3 words maximum; use filters instead of adding more words\n\n` +
         `System types:\n` +
-        `- public_cloud (S/4HANA Cloud Public Edition): released objects (Level A), plus a few not-to-be-released ones (Level C) listed with their successors\n` +
-        `- btp (BTP ABAP Environment / Steampunk): same, from a separate, smaller dataset with no S/4HANA application objects\n` +
+        `- public_cloud (SAP Cloud ERP Public (SAP S/4HANA Cloud Public Edition)): released objects (Level A), plus a few not-to-be-released ones (Level C) listed with their successors\n` +
+        `- btp (SAP BAIP, ABAP Environment / Steampunk): same, from a separate, smaller dataset with no S/4HANA application objects\n` +
         `- private_cloud / on_premise: Levels A-D available, version-specific\n\n` +
         `Clean Core Levels (cumulative filter):\n` +
         `- A: Released APIs only (ABAP Cloud, upgrade-safe)\n` +

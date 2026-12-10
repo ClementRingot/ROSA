@@ -59,7 +59,7 @@ MCP clients expect):
 }
 ```
 
-Running your own instance (self-hosted, BTP, your own Vercel project…)? Use its
+Running your own instance (self-hosted, SAP BAIP, your own Vercel project…)? Use its
 URL instead: `https://<your-instance>/mcp`.
 
 ### REST API
@@ -88,7 +88,7 @@ For LLM-skill usage, the full API reference is available as a skill:
 | Run as a server / self-host | **Docker** | `docker run -p 3001:3001 ghcr.io/clementringot/rosa` |
 | Deploy on a generic Node host | **Node PaaS** | Railway / Render / Fly.io — set `TRANSPORT=http` |
 | Deploy serverless | **Vercel** | [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FClementRingot%2FROSA&project-name=rosa&repository-name=rosa) — see [DEPLOYMENT](./docs/DEPLOYMENT.md#vercel-serverless) |
-| Deploy on SAP BTP Cloud Foundry | **MTA** or **npm wrapper** | see [DEPLOYMENT](./docs/DEPLOYMENT.md#sap-btp-cloud-foundry-two-paths) |
+| Deploy on SAP BAIP Cloud Foundry | **MTA** or **npm wrapper** | see [DEPLOYMENT](./docs/DEPLOYMENT.md#sap-baip-cloud-foundry-two-paths) |
 | Deploy on classic Cloud Foundry | **`cf push`** | see [cloud-foundry-classic](./docs/cloud-foundry-classic.md) |
 
 Full details for every option: **[docs/DEPLOYMENT.md](./docs/DEPLOYMENT.md)**.
@@ -115,8 +115,8 @@ Full details for every option: **[docs/DEPLOYMENT.md](./docs/DEPLOYMENT.md)**.
 - **Clean Core compliance check** for a list of objects (with compliance rate).
 - **Statistics** — counts by level, type, and application component.
 - **Smart search** — multi-token scoring (`"purchase order"` → `I_PURCHASEORDER`).
-- **Multi-system** — S/4HANA Cloud Public, BTP ABAP Environment, Private Cloud,
-  On-Premise; PCE versions discovered dynamically.
+- **Multi-system** — SAP Cloud ERP Public (SAP S/4HANA Cloud Public Edition), SAP BAIP, ABAP Environment,
+  SAP Cloud ERP Private (SAP S/4HANA Cloud Private Edition), SAP ERP (SAP S/4HANA On-Premise); PCE versions discovered dynamically.
 
 Data is fetched from SAP's public GitHub repository at runtime and cached in
 memory for 24h — no SAP system connection required.
@@ -152,13 +152,13 @@ Parameters and response shapes are documented in
 ROSA runs over **stdio** (default; local MCP clients) or **HTTP** (`--http` /
 `TRANSPORT=http`; remote/self-hosted). On HTTP it auto-detects four
 authentication modes from the environment — **public**, **OIDC / OAuth 2.1**,
-**XSUAA** (SAP BTP), and **API keys** — with no rebuild:
+**XSUAA** (SAP BAIP), and **API keys** — with no rebuild:
 
 | Mode | Trigger |
 | --- | --- |
 | Public | no auth env vars |
 | OIDC / OAuth 2.1 | `OAUTH_ISSUER` + `OAUTH_AUDIENCE` |
-| XSUAA | `VCAP_SERVICES` xsuaa binding (SAP BTP) |
+| XSUAA | `VCAP_SERVICES` xsuaa binding (SAP BAIP) |
 | API keys | `API_KEYS` (alone, or alongside OIDC / XSUAA) |
 
 How transports, auth auto-detection, the auth × deployment matrix, and the

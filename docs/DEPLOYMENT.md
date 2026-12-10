@@ -8,7 +8,7 @@ then jump to the section.
 - [Build with npm](#build-with-npm) — `npx`, global install, project dependency
 - [Build without npm](#build-without-npm) — native executables, pre-built Docker image
 - [Build from source](#build-from-source) — clone, `npm ci`, Docker, `mbt build`
-- [SAP BTP Cloud Foundry: two paths](#sap-btp-cloud-foundry-two-paths)
+- [SAP BAIP Cloud Foundry: two paths](#sap-baip-cloud-foundry-two-paths)
 - [Node.js PaaS hosts](#nodejs-paas-hosts) (Railway, Render, Heroku, Fly.io…)
 - [Vercel (serverless)](#vercel-serverless)
 - [Configuration reference](#configuration-reference)
@@ -28,7 +28,7 @@ then jump to the section.
 | Run as a server / self-host | Docker (GHCR image) | public · OIDC · API keys | [Build without npm](#build-without-npm) |
 | Deploy on a generic Node host | Node PaaS | public · OIDC · API keys | [Node.js PaaS hosts](#nodejs-paas-hosts) |
 | Deploy serverless (scale to zero) | Vercel | public · OIDC · API keys | [Vercel (serverless)](#vercel-serverless) |
-| Deploy on SAP BTP Cloud Foundry | MTA (from source) or npm wrapper | public · OIDC · XSUAA · API keys | [Two paths](#sap-btp-cloud-foundry-two-paths) |
+| Deploy on SAP BAIP Cloud Foundry | MTA (from source) or npm wrapper | public · OIDC · XSUAA · API keys | [Two paths](#sap-baip-cloud-foundry-two-paths) |
 | Deploy on classic Cloud Foundry | `cf push` | public · OIDC · API keys | [cloud-foundry-classic.md](./cloud-foundry-classic.md) |
 | Modify the code | Build from source | all | [Build from source](#build-from-source) |
 
@@ -220,9 +220,9 @@ services:
 
 ---
 
-## SAP BTP Cloud Foundry: two paths
+## SAP BAIP Cloud Foundry: two paths
 
-ROSA offers two ways onto SAP BTP Cloud Foundry. Both end up running the same
+ROSA offers two ways onto SAP BAIP Cloud Foundry. Both end up running the same
 server with auto-detected XSUAA auth; they differ in what you push.
 
 | | **npm wrapper** ([`deploy/btp-npm/`](../deploy/btp-npm/)) | **MTA from source** |
@@ -265,7 +265,7 @@ custom domain. Manual steps and settings: [`deploy/btp-npm/README.md`](../deploy
 
 **Prerequisites:** [CF CLI](https://docs.cloudfoundry.org/cf-cli/install-go-cli.html),
 [MBT](https://sap.github.io/cloud-mta-build-tool/), the multiapps plugin
-(`cf install-plugin multiapps`), and a BTP subaccount with CF enabled.
+(`cf install-plugin multiapps`), and a SAP BAIP subaccount with CF enabled.
 
 ```bash
 cf login -a https://api.cf.<region>.hana.ondemand.com
@@ -307,7 +307,7 @@ MCP client config (the client runs the XSUAA OAuth flow automatically):
 }
 ```
 
-### Calling the REST API on BTP (machine-to-machine)
+### Calling the REST API on SAP BAIP (machine-to-machine)
 
 With XSUAA, **`/api` is protected exactly like `/mcp`** — a plain `curl` without
 credentials returns `401`. The interactive OAuth 2.1 flow (Protected Resource
@@ -350,9 +350,9 @@ instance validates directly — no role collection to assign. The token must be
 issued by *that* instance; a token from a different XSUAA instance will fail the
 audience check.
 
-> **From another BTP app?** Front ROSA with an SAP BTP **Destination**
+> **From another SAP BAIP app?** Front ROSA with an SAP BAIP **Destination**
 > (`OAuth2ClientCredentials`): the Destination service injects the token, so the
-> consuming app — or an LLM skill running on BTP — calls the destination-resolved
+> consuming app — or an LLM skill running on SAP BAIP — calls the destination-resolved
 > URL and performs no authentication itself.
 
 ---
@@ -406,7 +406,7 @@ default-exports the Express app built by `src/http-app.ts` — the same app
 `PORT` are not needed: the function is always HTTP. `server.ts` also loads
 `sap_abbreviation_dictionary.json` through a literal `require()`, which is what
 makes Vercel's file tracer ship it with the function. `server.ts` is used only
-on Vercel; npm, Docker, the binaries and BTP still start `dist/index.js`.
+on Vercel; npm, Docker, the binaries and SAP BAIP still start `dist/index.js`.
 
 **What behaves differently on a serverless host**
 
@@ -434,7 +434,7 @@ vercel dev        # serves it on http://localhost:3000
 
 ## Configuration reference
 
-All configuration is via environment variables (plus `xs-security.json` for BTP).
+All configuration is via environment variables (plus `xs-security.json` for SAP BAIP).
 CLI equivalents exist for the two core settings: `--http` (⇔ `TRANSPORT=http`)
 and `--port <n>` (⇔ `PORT`).
 
@@ -537,6 +537,6 @@ cf ssh rosa -c "curl -s http://localhost:8080/health"
   for the 1-minute window to reset.
 - **CORS blocked** — set `CORS_ALLOWED_ORIGINS=https://claude.ai,…`.
 - **Search returns nothing** — first request loads data from GitHub (wait a few
-  seconds); check `system_type` (BTP has a smaller catalogue than public_cloud).
+  seconds); check `system_type` (SAP BAIP has a smaller catalogue than public_cloud).
 - **Stale data** — data is cached 24h; restart to force a refresh
   (`docker restart <id>` / `cf restart rosa`).

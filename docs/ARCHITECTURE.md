@@ -47,7 +47,7 @@ public**; API keys also layer on top of XSUAA or OIDC.
 | --- | --- | --- |
 | **Public** | No auth env vars set | Local dev, public read-only instances, behind a VPN |
 | **OIDC / OAuth 2.1** | `OAUTH_ISSUER` + `OAUTH_AUDIENCE` | Self-hosted private (Keycloak, Entra ID, Auth0, Okta, Google) |
-| **XSUAA** | `VCAP_SERVICES` contains an `xsuaa` binding | SAP BTP Cloud Foundry |
+| **XSUAA** | `VCAP_SERVICES` contains an `xsuaa` binding | SAP BAIP Cloud Foundry |
 | **API keys** | `API_KEYS` set — alone, or alongside OIDC / XSUAA | Private instance for scripts / CI that can't do OAuth |
 
 ```
@@ -76,7 +76,7 @@ Set `OAUTH_ISSUER` and `OAUTH_AUDIENCE`. The server validates Bearer JWTs on
 Compatible with any OIDC provider exposing `.well-known/openid-configuration`
 (Keycloak, Microsoft Entra ID, Auth0, Okta, Google Identity Platform).
 
-### XSUAA (SAP BTP)
+### XSUAA (SAP BAIP)
 
 Auto-detected when the app runs on Cloud Foundry with an XSUAA service binding
 (`VCAP_SERVICES`). Backed by [`@arc-mcp/xsuaa-auth`](https://www.npmjs.com/package/@arc-mcp/xsuaa-auth),
@@ -88,13 +88,13 @@ XSUAA service allows the server's exact public `/oauth/callback`. Client return
 addresses are governed separately by the proxy's registration policy. See the
 [upgrade guide](XSUAA-AUTH-UPGRADE.md) for existing deployments.
 
-> XSUAA requires SAP BTP's managed `xsuaa` service. It is **not** available on a
+> XSUAA requires SAP BAIP's managed `xsuaa` service. It is **not** available on a
 > classic (non-BTP) Cloud Foundry foundation — see
 > [cloud-foundry-classic.md](./cloud-foundry-classic.md).
 
-To call the REST API non-interactively on BTP (script / CI), use an API key or an
+To call the REST API non-interactively on SAP BAIP (script / CI), use an API key or an
 XSUAA client-credentials token — see
-[DEPLOYMENT.md → Calling the REST API on BTP](./DEPLOYMENT.md#calling-the-rest-api-on-btp-machine-to-machine).
+[DEPLOYMENT.md → Calling the REST API on SAP BAIP](./DEPLOYMENT.md#calling-the-rest-api-on-sap-baip-machine-to-machine).
 
 ### API keys
 
@@ -129,7 +129,7 @@ Rate limiting is always on regardless of auth mode: `/mcp` and `/api` default to
 | **Docker / self-host (HTTP)** | ✅ | ✅ | ✖² | ✅ |
 | **Node PaaS** (Railway, Render, Heroku, Fly…) | ✅ | ✅ | ✖² | ✅ |
 | **Vercel** (serverless) | ✅ | ✅ | ✖² | ✅ |
-| **SAP BTP Cloud Foundry** (MTA) | ✅ | ✅ | ✅ | ✅ |
+| **SAP BAIP Cloud Foundry** (MTA) | ✅ | ✅ | ✅ | ✅ |
 | **Classic Cloud Foundry** (non-BTP) | ✅ | ✅ | ✖³ | ✅ |
 
 ¹ stdio starts no HTTP server, so no auth layer runs — the client owns the process.
