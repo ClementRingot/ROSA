@@ -1,12 +1,56 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "express",
-  "redirects": [
+  "rewrites": [
     {
       "source": "/",
-      "has": [{ "type": "host", "value": "rosa.abaper.app" }],
-      "destination": "https://abaper.app/products/rosa/",
-      "permanent": true
+      "has": [
+        {
+          "type": "host",
+          "value": "rosa.abaper.app"
+        }
+      ],
+      "destination": "https://rosa-site-clemrngt.vercel.app/"
+    },
+    {
+      "source": "/docs/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "rosa.abaper.app"
+        }
+      ],
+      "destination": "https://rosa-site-clemrngt.vercel.app/docs/:path*"
+    },
+    {
+      "source": "/feedback/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "rosa.abaper.app"
+        }
+      ],
+      "destination": "https://rosa-site-clemrngt.vercel.app/feedback/:path*"
+    },
+    {
+      "source": "/_astro/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "rosa.abaper.app"
+        }
+      ],
+      "destination": "https://rosa-site-clemrngt.vercel.app/_astro/:path*"
+    },
+    {
+      "source": "/:file(llms\\.txt|llms-full\\.txt|robots\\.txt|sitemap-index\\.xml|sitemap-0\\.xml)",
+      "has": [
+        {
+          "type": "host",
+          "value": "rosa.abaper.app"
+        }
+      ],
+      "destination": "https://rosa-site-clemrngt.vercel.app/:file"
     }
   ]
 }

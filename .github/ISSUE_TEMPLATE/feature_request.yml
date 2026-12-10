@@ -1,0 +1,44 @@
+name: Feature request
+description: A search, a tool, an endpoint or an improvement you would like.
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Before asking, have a look at the [documentation](https://rosa.abaper.app/docs/).
+  - type: dropdown
+    id: component
+    attributes:
+      label: Area
+      options:
+        - "Search and data (objects, levels, successors)"
+        - "New MCP tool or REST endpoint"
+        - "Deployment and security"
+        - "Agent skill"
+        - "Documentation / website"
+        - "Other"
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What would you like?
+      description: The feature, and how it would help you.
+    validations:
+      required: true
+  - type: textarea
+    id: usecase
+    attributes:
+      label: Why
+      description: What you are building, and what this feature would change for you.
+  - type: textarea
+    id: example
+    attributes:
+      label: Example
+      description: A prompt, a request, an SAP object or a screenshot of the expected result.
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: "Version of @rosa-mcp/server, of the image or of the executable; or the public instance."

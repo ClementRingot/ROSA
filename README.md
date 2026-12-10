@@ -13,6 +13,8 @@
 **ROSA gives AI agents real-time knowledge of which SAP objects are released for
 ABAP Cloud / Clean Core — and what to use instead when they're not.**
 
+Website and documentation: **[rosa.abaper.app](https://rosa.abaper.app/)** · Report a bug or request a feature: [feedback form](https://rosa.abaper.app/feedback/).
+
 It plugs into the [SAP Cloudification Repository](https://github.com/SAP/abap-atc-cr-cv-s4hc)
 (the official source of truth) and exposes it **two ways**, sharing the same
 business logic — no feature gap between them:

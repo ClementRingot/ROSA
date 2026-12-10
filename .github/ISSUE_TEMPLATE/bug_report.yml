@@ -1,0 +1,57 @@
+name: Bug report
+description: Something does not work as expected (the MCP server, the REST API, the public instance, the data, a deployment).
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the report. This repository is public: do not paste secrets, credentials nor confidential data.
+        Before reporting, have a look at the [documentation](https://rosa.abaper.app/docs/) (troubleshooting: https://rosa.abaper.app/docs/deployment/#troubleshooting).
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      options:
+        - "MCP server (/mcp, tools sap_*)"
+        - "REST API (/api/*)"
+        - "Public instance rosa.abaper.app"
+        - "Data: released objects, Clean Core levels, successors"
+        - "Self-hosting (npm, Docker, executable, Vercel, SAP BTP)"
+        - "Authentication (OIDC, XSUAA, API keys)"
+        - "Agent skill (SKILL.md)"
+        - "Documentation / website"
+        - "Other"
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: What you did, what you expected, what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: "1. Call sap_find_successor for table MARA\n2. …"
+  - type: textarea
+    id: logs
+    attributes:
+      label: Diagnostics and logs
+      description: "Request and answer (MCP tool call or curl of /api/…), error messages."
+      render: text
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: "Version of @rosa-mcp/server, of the image or of the executable; or the public instance."
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: How you run it and where.
+      placeholder: "Public instance from Claude Code, Docker on Linux, SAP BTP Cloud Foundry…"
