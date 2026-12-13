@@ -20,6 +20,7 @@ import {
   type DictionaryJson,
   loadAbbreviationDictionary,
 } from "./src/services/abbreviation-dictionary.js";
+import { initializeAnalytics } from "./src/analytics.js";
 
 // Load the dictionary through a literal require() so Vercel's file tracing
 // ships it with the function (the runtime readFileSync lookup in
@@ -34,6 +35,9 @@ loadAbbreviationDictionary(
 const { app, authMode }: { app: Express; authMode: string } = createApp({
   port: parseInt(process.env.PORT || "3001", 10),
 });
+
+// Initialize Vercel Web Analytics
+initializeAnalytics();
 
 console.error(`[ROSA] Vercel function ready — auth mode: ${authMode}`);
 
