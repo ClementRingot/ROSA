@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.16.2
+
+### Patch Changes
+
+- 33af774: Update runtime dependencies: `@arc-mcp/xsuaa-auth` 1.2.4 (an MCP client may come back to its registered loopback address on another port; principal propagation no longer makes an extra token request), `@modelcontextprotocol/sdk` 1.32.3, `express-rate-limit` 8.7.6 and `jose` 6.3.1. Security fixes in transitive packages: `body-parser`, `path-to-regexp`, `hono`, `@hono/node-server`, `fast-uri`, `ip-address`, `node-forge`, `cross-spawn`, `axios` and `semver`.
+- 78fb489: SAP product names: SAP BTP is now SAP BAIP (SAP Business AI Platform), SAP S/4HANA Cloud Public and Private Edition are SAP Cloud ERP Public and SAP Cloud ERP Private, SAP S/4HANA on-premise is SAP ERP, in the tool descriptions, messages and documentation.
+- 98c4006: Upgrade `zod` from 3 to 4 (fixes GHSA-mrhx-c7xc-m3w5, memory exhaustion while validating large arrays) and `helmet` from 8 to 9. The tools, their parameters, defaults and limits are unchanged; the messages about invalid arguments are worded differently, and the published input schemas no longer carry `additionalProperties: false` (unknown arguments are still ignored).
+
 ## 1.16.1
 
 ### Patch Changes
